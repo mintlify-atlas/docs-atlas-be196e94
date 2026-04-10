@@ -1,0 +1,558 @@
+---
+title: "Hooks Reference for Skylane Widget Data and State"
+description: "Full reference for all React hooks in @skylane/api — preferences, local storage, cameras, media, theme, and async data fetching."
+---
+
+`@skylane/api` provides hooks for the three categories of state you'll encounter in a widget: host-managed configuration (preferences), widget-owned persistence (local storage), and live host data (cameras, media, theme). There are also two general-purpose async hooks for custom data flows.
+
+<CardGroup cols={3}>
+  <Card title="usePreference" icon="sliders" href="/widgets/api/hooks#usepreference">
+    Read host-managed preference values
+  </Card>
+  <Card title="useLocalStorage" icon="database" href="/widgets/api/hooks#uselocalstorage">
+    Persist widget-owned state across reloads
+  </Card>
+  <Card title="useCameras" icon="camera" href="/widgets/api/hooks#usecameras">
+    Available camera list with selection state
+  </Card>
+  <Card title="useMedia" icon="music" href="/widgets/api/hooks#usemedia">
+    Now-playing state and transport controls
+  </Card>
+  <Card title="useTheme" icon="palette" href="/widgets/api/hooks#usetheme">
+    Resolved widget theme for advanced customization
+  </Card>
+  <Card title="usePromise / useFetch" icon="arrow-down-circle" href="/widgets/api/hooks#usepromise-and-usefetch">
+    General-purpose async data loading
+  </Card>
+</CardGroup>
+
+---
+
+## `usePreference`
+
+Reads a host-managed preference value declared in the widget manifest. The host resolves the value before widget code runs.
+
+**Signature:**
+
+```ts
+usePreference(name: string): [value: unknown, setValue: (value: unknown) => void]
+```
+
+<ParamField path="name" type="string" required>
+  The preference name as declared in `skylane.preferences[].name` in `package.json`.
+</ParamField>
+
+**Returns** `[value, setValue]`:
+
+<ResponseField name="value" type="unknown">
+  The resolved preference value. Resolution order: saved instance value → manifest `default` → `undefined`.
+</ResponseField>
+<ResponseField name="setValue" type="(value: unknown) => void">
+  Writes a new value back to the host. The update is optimistic — the UI reflects the new value immediately while the host persists it.
+</ResponseField>
+
+<Info>
+  If a preference has `required: true` and resolves to no usable value (including empty strings for text fields), Skylane shows a **Configuration Required** state and does not render the widget normally.
+</Info>
+
+**Usage:**
+
+```tsx
+import { Image, RoundedRect, Stack, Text, usePreference } from "@skylane/api";
+
+export default function Widget() {
+  const [imageUrl] = usePreference("imageUrl");
+  const [title] = usePreference("title");
+
+  return (
+    <Stack spacing={10}>
+      <RoundedRect
+        fill="#0f172a"
+        frame={{ maxWidth: "infinity", height: 112 }}
+        clipShape={{ type: "roundedRect", cornerRadius: 18 }}
+      >
+        <Image src={imageUrl} contentMode="fit" />
+      </RoundedRect>
+      <Text>{title ?? "Remote image"}</Text>
+      <Text tone="secondary">Configured through widget preferences</Text>
+    </Stack>
+  );
+}
+```
+
+<Tip>
+  Preferences are per widget instance and separate from `LocalStorage`. Use preferences for user-configured values (API tokens, account IDs, display modes). Use `useLocalStorage` for internal widget state.
+</Tip>
+
+---
+
+## `useLocalStorage`
+
+Reads and writes a value that persists across widget reloads. Behaves like `React.useState` but backed by the widget's local storage.
+
+**Signature:**
+
+```ts
+useLocalStorage<T>(key: string, defaultValue: T): [value: T, setValue: (value: T | ((current: T) => T)) => void]
+```
+
+<ParamField path="key" type="string" required>
+  Storage key. Scoped to the widget — other widgets cannot access this key.
+</ParamField>
+
+<ParamField path="defaultValue" type="T" required>
+  Value returned when no stored value exists for `key`. Also used when `setValue` is called with `undefined`.
+</ParamField>
+
+**Returns** `[value, setValue]`:
+
+<ResponseField name="value" type="T">
+  The current stored value, or `defaultValue` if nothing is stored yet.
+</ResponseField>
+<ResponseField name="setValue" type="(value: T | updater) => void">
+  Updates and persists the value. Accepts a direct value or an updater function `(current) => next`. Calling with `undefined` removes the item and resets to `defaultValue`.
+</ResponseField>
+
+<Note>
+  `LocalStorage.allItems()` returns widget-owned storage entries only. Preference values are never included in `LocalStorage`.
+</Note>
+
+**Usage:**
+
+```tsx
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+  Field,
+  Input,
+  Section,
+  useLocalStorage,
+} from "@skylane/api";
+
+export default function Widget({ environment }) {
+  const [draft, setDraft] = useLocalStorage("draft", "");
+
+  return (
+    <Section spacing="md">
+      <Card>
+        <CardContent>
+          <CardTitle>Hello from Skylane</CardTitle>
+          <CardDescription>{`Span ${environment.span} • Draft ${draft.length}`}</CardDescription>
+        </CardContent>
+      </Card>
+
+      <Field>
+        <Input
+          value={draft}
+          placeholder="Capture a note"
+          onValueChange={setDraft}
+        />
+      </Field>
+
+      <Button title="Clear" variant="secondary" onClick={() => setDraft("")} />
+    </Section>
+  );
+}
+```
+
+---
+
+## `useCameras`
+
+Returns the list of available cameras and the currently selected camera, backed by the host.
+
+**Signature:**
+
+```ts
+useCameras(): CamerasState
+```
+
+**Returns:**
+
+<ResponseField name="items" type="CameraItem[]">
+  Normalized list of available cameras. Each item has:
+  <Expandable title="CameraItem properties">
+    <ResponseField name="id" type="string">Unique device identifier.</ResponseField>
+    <ResponseField name="name" type="string">Human-readable device name.</ResponseField>
+    <ResponseField name="unavailable" type="boolean | undefined">
+      `true` if the device is currently unavailable (e.g., in use by another app).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="value" type="string | undefined">
+  The ID of the currently selected camera, or `undefined` if none is selected. Resolves from the `cameraDeviceId` preference if set.
+</ResponseField>
+
+<ResponseField name="setValue" type="(id: string) => void">
+  Selects a camera by ID. The update is optimistic and persisted to the host.
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  `true` while the camera list is being fetched from the host.
+</ResponseField>
+
+<ResponseField name="isPending" type="boolean">
+  `true` while a `setValue` call is in flight.
+</ResponseField>
+
+<ResponseField name="error" type="Error | undefined">
+  The most recent error from either the camera list load or the selection write.
+</ResponseField>
+
+<ResponseField name="refresh" type="() => void">
+  Manually re-fetches the camera list.
+</ResponseField>
+
+**Usage:**
+
+```tsx
+import {
+  Camera,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLoadingItem,
+  DropdownMenuSeparator,
+  DropdownMenuTriggerButton,
+  Overlay,
+  Text,
+  useCameras,
+} from "@skylane/api";
+
+export default function Widget() {
+  const cameras = useCameras();
+
+  return (
+    <Camera>
+      <Overlay placement="top-end" inset="sm">
+        <DropdownMenu
+          trigger={<DropdownMenuTriggerButton symbol="gearshape.fill" appearance="overlay" />}
+        >
+          {cameras.isLoading && <DropdownMenuLoadingItem>Loading cameras…</DropdownMenuLoadingItem>}
+          {!cameras.isLoading && cameras.items.map((cam) => (
+            <DropdownMenuCheckboxItem
+              key={cam.id}
+              checked={cameras.value === cam.id}
+              onCheckedChange={() => cameras.setValue(cam.id)}
+            >
+              {cam.name}
+            </DropdownMenuCheckboxItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem>Mirror Preview</DropdownMenuCheckboxItem>
+        </DropdownMenu>
+      </Overlay>
+    </Camera>
+  );
+}
+```
+
+---
+
+## `useMedia`
+
+Returns the current media playback state and transport control methods, backed by the host. Updates are pushed from the host in real time.
+
+**Signature:**
+
+```ts
+useMedia(): MediaState
+```
+
+**State fields:**
+
+<ResponseField name="item" type="MediaItem | null">
+  The currently playing media item, or `null`.
+  <Expandable title="MediaItem properties">
+    <ResponseField name="id" type="string | undefined">Track identifier.</ResponseField>
+    <ResponseField name="title" type="string | undefined">Track title.</ResponseField>
+    <ResponseField name="artist" type="string | undefined">Artist name.</ResponseField>
+    <ResponseField name="album" type="string | undefined">Album name.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="playbackState" type='"playing" | "paused" | "stopped" | "unknown"'>
+  Current playback state.
+</ResponseField>
+
+<ResponseField name="artwork" type="MediaArtwork | null">
+  Album artwork, or `null`.
+  <Expandable title="MediaArtwork properties">
+    <ResponseField name="src" type="string | undefined">
+      Asset source. Use this directly as the `src` prop on `<Image>`. Values are `skylane-asset://` tokens managed by the host.
+    </ResponseField>
+    <ResponseField name="width" type="number | undefined">Natural width in pixels.</ResponseField>
+    <ResponseField name="height" type="number | undefined">Natural height in pixels.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="source" type="MediaSource | null">
+  The media app supplying the data, or `null`.
+  <Expandable title="MediaSource properties">
+    <ResponseField name="id" type="string">Source identifier.</ResponseField>
+    <ResponseField name="name" type="string | undefined">Human-readable app name.</ResponseField>
+    <ResponseField name="bundleIdentifier" type="string | undefined">macOS bundle ID.</ResponseField>
+    <ResponseField name="kind" type='"application" | "unknown"'>Source kind.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="timeline" type="MediaTimeline | null">
+  Playback position and duration, or `null`.
+  <Expandable title="MediaTimeline properties">
+    <ResponseField name="positionSeconds" type="number | undefined">Current position in seconds.</ResponseField>
+    <ResponseField name="durationSeconds" type="number | undefined">Total duration in seconds.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="availableActions" type="string[]">
+  Actions currently supported by the source app. Members: `"play"`, `"pause"`, `"togglePlayPause"`, `"nextTrack"`, `"previousTrack"`, `"openSourceApp"`.
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  `true` while the initial media state is loading.
+</ResponseField>
+
+<ResponseField name="isPending" type="boolean">
+  `true` while a transport command is in flight.
+</ResponseField>
+
+<ResponseField name="error" type="Error | undefined">
+  The most recent error from a transport command or state load.
+</ResponseField>
+
+**Transport methods:**
+
+<ResponseField name="play" type="() => void">Start playback.</ResponseField>
+<ResponseField name="pause" type="() => void">Pause playback.</ResponseField>
+<ResponseField name="togglePlayPause" type="() => void">Toggle between play and pause.</ResponseField>
+<ResponseField name="nextTrack" type="() => void">Skip to the next track.</ResponseField>
+<ResponseField name="previousTrack" type="() => void">Go to the previous track.</ResponseField>
+<ResponseField name="openSourceApp" type="() => void">Bring the source media app to the foreground.</ResponseField>
+<ResponseField name="refresh" type="() => void">Manually re-fetch the current media state.</ResponseField>
+
+<Note>
+  Transport methods send commands to the host without overwriting local state. The state updates when the host pushes a new event in response.
+</Note>
+
+**Usage:**
+
+```tsx
+import {
+  Image,
+  RoundedRect,
+  Stack,
+  Text,
+  Toolbar,
+  ToolbarButton,
+  useMedia,
+} from "@skylane/api";
+
+export default function Widget() {
+  const media = useMedia();
+
+  return (
+    <Stack spacing={12}>
+      {media.artwork?.src && (
+        <RoundedRect
+          frame={{ width: 56, height: 56 }}
+          clipShape={{ type: "roundedRect", cornerRadius: 10 }}
+        >
+          <Image src={media.artwork.src} contentMode="fill" />
+        </RoundedRect>
+      )}
+      <Stack spacing={2}>
+        <Text variant="body">{media.item?.title ?? "Nothing playing"}</Text>
+        <Text variant="caption" tone="secondary">{media.item?.artist}</Text>
+      </Stack>
+      <Toolbar>
+        <ToolbarButton symbol="backward.fill" onClick={media.previousTrack} />
+        <ToolbarButton
+          symbol={media.playbackState === "playing" ? "pause.fill" : "play.fill"}
+          variant="default"
+          onClick={media.togglePlayPause}
+        />
+        <ToolbarButton symbol="forward.fill" onClick={media.nextTrack} />
+      </Toolbar>
+    </Stack>
+  );
+}
+```
+
+---
+
+## `useTheme`
+
+Returns the resolved widget theme object. Standard components apply the theme automatically — call `useTheme` only when you need to manually reference theme tokens for bespoke composition.
+
+**Signature:**
+
+```ts
+useTheme(): Theme
+```
+
+The theme is determined by the widget manifest's `theme` field. Supported manifest values include `neutral`, `amber`, `blue`, `cyan`, `emerald`, `fuchsia`, `green`, `indigo`, `lime`, `orange`, and `pink`.
+
+<Warning>
+  Most widgets should not need `useTheme`. If you are setting colors manually on standard controls, you are likely doing more work than necessary. Let the components resolve their own styling.
+</Warning>
+
+**Usage:**
+
+```tsx
+import { RoundedRect, Text, useTheme } from "@skylane/api";
+
+export default function Widget() {
+  const theme = useTheme();
+
+  return (
+    <RoundedRect
+      fill={theme.colors.surfaceAccent}
+      cornerRadius={theme.radius.md}
+      frame={{ maxWidth: "infinity", height: 80 }}
+    >
+      <Text variant="title" tone="onAccent">Custom surface</Text>
+    </RoundedRect>
+  );
+}
+```
+
+---
+
+## `usePromise` and `useFetch`
+
+These hooks handle custom async flows and remote data fetching. Use them for data sources not covered by `useCameras` or `useMedia`.
+
+<AccordionGroup>
+  <Accordion title="usePromise" defaultOpen>
+    Runs an async factory function and tracks its loading, data, and error state. Re-runs automatically when `deps` change.
+
+    **Signature:**
+
+    ```ts
+    usePromise<T>(
+      factory: (signal: AbortSignal) => Promise<T>,
+      deps?: unknown[]
+    ): {
+      data: T | undefined;
+      isLoading: boolean;
+      error: Error | undefined;
+      revalidate: () => void;
+    }
+    ```
+
+    <ParamField path="factory" type="(signal: AbortSignal) => Promise<T>" required>
+      An async function that returns a Promise. Receives an `AbortSignal` — pass it to `fetch` or other cancellable operations so in-flight requests are cancelled when deps change or the component unmounts.
+    </ParamField>
+
+    <ParamField path="deps" type="unknown[]">
+      Dependency array. The factory re-runs when any value changes. Defaults to `[]` (run once on mount).
+    </ParamField>
+
+    **Returns:**
+
+    <ResponseField name="data" type="T | undefined">
+      The resolved value from the most recent successful run, or `undefined`.
+    </ResponseField>
+    <ResponseField name="isLoading" type="boolean">
+      `true` while the factory is running. Stays `true` on the initial load; retains the previous `data` during re-runs.
+    </ResponseField>
+    <ResponseField name="error" type="Error | undefined">
+      The error from the most recent failed run, or `undefined`.
+    </ResponseField>
+    <ResponseField name="revalidate" type="() => void">
+      Manually triggers a re-run of the factory regardless of deps.
+    </ResponseField>
+
+    ```tsx
+    import { Text, usePromise } from "@skylane/api";
+
+    export default function Widget() {
+      const { data, isLoading, error } = usePromise(async (signal) => {
+        const response = await fetch("https://api.example.com/items", { signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      }, []);
+
+      if (isLoading) return <Text variant="caption" tone="secondary">Loading…</Text>;
+      if (error) return <Text variant="caption" tone="destructive">{error.message}</Text>;
+
+      return <Text variant="body">{data?.title}</Text>;
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="useFetch">
+    A convenience wrapper around `usePromise` for simple HTTP GET requests. Re-runs whenever `url` or `options` change.
+
+    **Signature:**
+
+    ```ts
+    useFetch(
+      url: string,
+      options?: RequestInit & { parseJson?: boolean }
+    ): {
+      data: unknown;
+      isLoading: boolean;
+      error: Error | undefined;
+      revalidate: () => void;
+    }
+    ```
+
+    <ParamField path="url" type="string" required>
+      The URL to fetch. The request re-runs whenever this value changes.
+    </ParamField>
+
+    <ParamField path="options" type="object">
+      Any standard `fetch` `RequestInit` options (e.g., `method`, `headers`, `body`), plus:
+      <Expandable title="Additional options">
+        <ParamField path="options.parseJson" type="boolean" default="true">
+          When `true` (default), the response body is parsed as JSON. Set to `false` to return the raw response text.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    **Returns** the same shape as `usePromise`: `{ data, isLoading, error, revalidate }`.
+
+    <Note>
+      `useFetch` throws if the response status is not `ok` (i.e., not in the 200–299 range). The error message includes the HTTP status code.
+    </Note>
+
+    ```tsx
+    import { Text, useFetch } from "@skylane/api";
+
+    export default function Widget() {
+      const { data, isLoading, error } = useFetch("https://api.example.com/status");
+
+      if (isLoading) return <Text variant="caption" tone="secondary">Loading…</Text>;
+      if (error) return <Text variant="caption" tone="destructive">{error.message}</Text>;
+
+      return <Text variant="body">{data?.status}</Text>;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Combined example
+
+The following example shows `usePreference`, `useCameras`, and `useMedia` used together in a single widget.
+
+```tsx
+import { Text, useCameras, useMedia, usePreference } from "@skylane/api";
+
+export default function Widget() {
+  const [mailbox] = usePreference("mailbox");
+  const cameras = useCameras();
+  const media = useMedia();
+
+  return (
+    <Text variant="body">
+      {mailbox ?? "Inbox"} • {cameras.value ?? "No Camera"} • {media.item?.title ?? "Nothing Playing"}
+    </Text>
+  );
+}
+```

@@ -1,0 +1,133 @@
+---
+title: "Widget Dev Workflow: Build, Watch, and Lint Your Widget"
+description: "Run the Skylane dev server to build your widget, watch for changes, and hot-reload on every save. Covers build, lint, and known constraints."
+---
+
+The Skylane CLI drives the entire widget development lifecycle — from the first build through hot-reloaded iteration to a final production bundle. Install `skylane` as a dev dependency and `@skylane/api` as a runtime dependency to get started.
+
+## Daily development loop
+
+`npx skylane dev` is the primary command you will use while building a widget. Run it from inside your widget package directory.
+
+```bash
+npx skylane dev
+```
+
+On startup it:
+
+- builds your widget into `.skylane/build/index.cjs`
+- copies package-local assets into `.skylane/build/assets`
+- registers the local widget with the running Skylane app for development
+- watches `package.json`, `src/`, and `assets/` for changes
+- rebuilds and hot-reloads the widget every time you save
+
+The edit → save → see loop looks like this:
+
+<Steps>
+  <Step title="Start the dev server">
+    Run `npx skylane dev` (or `npm run dev` if you have the script in `package.json`) from your widget directory. Keep the terminal open — build output and errors are printed here.
+  </Step>
+  <Step title="Edit your widget">
+    Open any file under `src/` or `assets/` in your editor and make changes.
+  </Step>
+  <Step title="Save">
+    Save the file. The watcher detects the change and triggers a rebuild immediately.
+  </Step>
+  <Step title="See the result">
+    The updated widget appears in Skylane without any manual refresh. Check the terminal if the widget does not update — a build error will be printed there.
+  </Step>
+</Steps>
+
+<Note>
+  The Skylane app must already be running for `skylane dev` to register and display the widget. If Skylane is not open, start it before running the dev command.
+</Note>
+
+## Minimal project layout
+
+`skylane dev` expects a `skylane` manifest block in `package.json` and an entry file at the path declared in `entry` (default: `src/index.tsx`).
+
+```text
+my-widget/
+  package.json
+  assets/
+  src/
+    index.tsx
+```
+
+A minimal `package.json` with all three CLI scripts wired up:
+
+```json
+{
+  "name": "@acme/skylane-widget-hello",
+  "private": true,
+  "scripts": {
+    "dev": "skylane dev",
+    "build": "skylane build",
+    "lint": "skylane lint"
+  },
+  "devDependencies": {
+    "skylane": "^0.1.0"
+  },
+  "dependencies": {
+    "@skylane/api": "^0.1.0"
+  },
+  "skylane": {
+    "id": "com.acme.hello",
+    "title": "Hello",
+    "icon": "sparkles",
+    "minSpan": 3,
+    "maxSpan": 6,
+    "entry": "src/index.tsx"
+  }
+}
+```
+
+## Production build
+
+When your widget is ready to ship, create a production bundle:
+
+```bash
+npx skylane build
+```
+
+The output lands in `.skylane/build/` in the same structure as the dev build, but optimized for distribution.
+
+## Lint
+
+Validate your manifest and entry file before building or publishing:
+
+```bash
+npx skylane lint
+```
+
+Lint checks that:
+
+- the `skylane` manifest block exists in `package.json`
+- `id` and `title` are non-empty
+- `minSpan` and `maxSpan` are integers, with `minSpan > 0` and `maxSpan >= minSpan`
+- the declared `entry` file exists on disk
+- preference definitions use supported field names and types
+
+<Tip>
+  Run `skylane lint` in CI to catch manifest errors before they reach users.
+</Tip>
+
+## Known constraint: no dynamic imports
+
+Dynamic `import(...)` expressions are **not supported**. The bundler will produce an error if your widget code — or any dependency it pulls in — uses a dynamic import.
+
+```tsx
+// This will cause a build error
+const module = await import("./heavy-module");
+```
+
+Replace dynamic imports with static imports at the top of the file:
+
+```tsx
+// Use static imports instead
+import { heavyFunction } from "./heavy-module";
+```
+
+<Warning>
+  If a third-party dependency uses dynamic imports internally, the build will also fail. Choose an alternative package or vendor the code with dynamic imports removed.
+</Warning>

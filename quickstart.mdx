@@ -1,80 +1,91 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Install Skylane and set up your first widget"
+description: "Install Skylane on your MacBook, expand the notch lane for the first time, and add your first widget — everything you need to get up and running."
 ---
 
-## Get started in three steps
+Skylane runs on any MacBook with a notch (MacBook Pro 14" or 16" introduced in 2021, or MacBook Air 2022 and later) and requires macOS 14 or later. This guide walks you from installation to having your first widget live in the lane.
 
-Get your documentation site running locally and make your first customization.
+## Requirements
 
-### Step 1: Set up your local environment
+- macOS 14 (Sonoma) or later
+- A MacBook with a notch: MacBook Pro 14" or 16" (2021+), or MacBook Air (2022+)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Install Skylane
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Download Skylane">
+    Download the latest Skylane release from [github.com/itstauq/Skylane](https://github.com/itstauq/Skylane/releases). Open the `.dmg` and drag **Skylane** to your Applications folder.
+  </Step>
+  <Step title="Launch the app">
+    Open Skylane from your Applications folder. On first launch, macOS may ask you to confirm you want to open it — click **Open**. Skylane registers as an accessory app and does not appear in the Dock.
+  </Step>
+  <Step title="Grant permissions if prompted">
+    Skylane may request accessibility permissions to monitor mouse events for hover detection. Go to **System Settings → Privacy & Security → Accessibility** and enable Skylane if prompted.
+  </Step>
+</Steps>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Open the lane for the first time
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+Once Skylane is running, the lane is active in your notch but invisible until you interact with it.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Hover over the notch">
+    Move your cursor up toward the notch at the top of your screen. By default, Skylane opens on hover after a brief delay. The lane expands downward to reveal your widget workspace.
+  </Step>
+  <Step title="Or use the keyboard shortcut">
+    Press **⌥⌘Space** (Option + Command + Space) from anywhere to toggle the lane open or closed. This works regardless of which app is in the foreground.
+  </Step>
+  <Step title="Close the lane">
+    Click anywhere outside the expanded lane, or press **⌥⌘Space** again to collapse it.
+  </Step>
+</Steps>
 
-### Step 3: Go live
+<Tip>
+  You can switch between **Hover** and **Click** interaction modes in **Settings → General → Interaction**. Click mode keeps the lane closed until you explicitly click the notch area.
+</Tip>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Add your first widget
+
+<Steps>
+  <Step title="Open Settings">
+    Click the Skylane icon in the menu bar and choose **Settings**, or press **⌘,** while the menu bar icon menu is open.
+  </Step>
+  <Step title="Go to the Widgets tab">
+    Select the **Widgets** tab at the top of the Settings window. You'll see a mirrored preview of the lane showing your current views and any widgets already placed in them.
+  </Step>
+  <Step title="Add a widget to a view">
+    Select a view tab in the preview panel, then use the layout editor to add a built-in widget. Drag the widget to position it and resize it by adjusting its column span.
+  </Step>
+  <Step title="Configure the widget">
+    Click a widget in the preview to select it. The **Configuration** panel on the right lets you set per-instance preferences for that widget — such as API tokens, display modes, or other options the widget exposes.
+  </Step>
+</Steps>
+
+## Explore settings
+
+Skylane has a small set of settings that control how you interact with the lane:
+
+| Setting | Where to find it | Default |
+|---|---|---|
+| Open mode (hover vs click) | Settings → General → Interaction | Hover |
+| Hover delay | Settings → General → Interaction | 0.3s |
+| Launch at login | Settings → General → System | On |
+| Accent color | Settings → General → Appearance | White |
+| Toggle shortcut | Settings → General → Shortcuts | ⌥⌘Space |
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Views and widgets" icon="grid-2" href="/views-and-widgets">
+    Learn how to create views and organize widgets across them
+  </Card>
+  <Card title="Settings reference" icon="gear" href="/settings">
+    Full reference for every setting in Skylane
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/keyboard-shortcuts">
+    Customize the global toggle shortcut and learn all hotkeys
+  </Card>
+  <Card title="Build a widget" icon="code" href="/widgets/quickstart">
+    Create your own widget using the Skylane SDK
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

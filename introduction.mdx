@@ -1,0 +1,63 @@
+---
+title: "Skylane — MacBook notch productivity widget hub"
+description: "Skylane repurposes the MacBook notch as an always-available workspace. Expand it on hover or click to reach your widgets without switching apps."
+---
+
+Skylane turns the notch at the top of your MacBook display into a persistent productivity surface. Instead of switching to a separate app, you hover over the notch — or press a global shortcut — and the lane expands into an interactive workspace right on top of your current window. Move your cursor away and it collapses silently back into the notch.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install Skylane and get your first widget running in a few minutes
+  </Card>
+  <Card title="Views and widgets" icon="grid-2" href="/views-and-widgets">
+    Organize your workspace with multiple named views and widget layouts
+  </Card>
+  <Card title="Settings" icon="gear" href="/settings">
+    Configure interaction mode, shortcuts, appearance, and updates
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/keyboard-shortcuts">
+    Browse all global and in-lane keyboard shortcuts
+  </Card>
+  <Card title="Build a widget" icon="code" href="/widgets/overview">
+    Create a custom widget with the Skylane SDK
+  </Card>
+</CardGroup>
+
+## What Skylane does
+
+The MacBook notch was designed to house the camera. Skylane treats the space on either side of the camera as a compact surface — invisible when you don't need it, instantly accessible when you do.
+
+When you hover over the notch, Skylane elevates the surface and expands it downward to reveal your widget lane. You can also click the notch to expand it, or use the default global shortcut **⌥⌘Space** from anywhere on the system. Click outside the lane to collapse it.
+
+## Key features
+
+**Expand on hover or click.** Choose whether the lane opens when your cursor enters the notch area or only when you click it. You can configure this in **Settings → Interaction**.
+
+**Multiple views.** Create named views — for example, a Home view with a clock and music controls, and a Focus view with a Pomodoro timer and notes. Switch between views using the tab strip inside the expanded lane.
+
+**Widget layouts.** Each view has a grid-based layout. You can add, remove, resize, and reorder widgets with the drag-and-drop layout editor.
+
+**Raycast-inspired SDK.** Skylane exposes a JavaScript/TypeScript extension API so you can build your own widgets using React. Widgets run in a sandboxed runtime with hot-reload during development.
+
+## System requirements
+
+Skylane requires **macOS 14 (Sonoma) or later**. It is designed for MacBooks with a built-in notch:
+
+- MacBook Pro 14" (2021 or later)
+- MacBook Pro 16" (2021 or later)
+- MacBook Air (2022 or later)
+
+Skylane will not display a lane on external monitors or on MacBook models without a notch.
+
+## Developer SDK
+
+If you want to build your own widgets, Skylane ships a JavaScript/TypeScript SDK. Widgets are React components that render inside the lane using the `@skylane/api` component library. The SDK includes a CLI-based dev workflow with live hot-reload so you can see changes immediately without restarting the app.
+
+<CardGroup cols={2}>
+  <Card title="Widget development overview" icon="book-open" href="/widgets/overview">
+    Understand the widget model, manifest format, and SDK packages
+  </Card>
+  <Card title="Widget quickstart" icon="play" href="/widgets/quickstart">
+    Scaffold and run your first widget end-to-end
+  </Card>
+</CardGroup>

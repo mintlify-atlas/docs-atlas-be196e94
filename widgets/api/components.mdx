@@ -1,0 +1,472 @@
+---
+title: "UI Components Reference for Skylane Widgets"
+description: "Complete reference for the opinionated, theme-aware UI components in @skylane/api — cards, lists, forms, menus, overlays, and more."
+---
+
+The primary UI components in `@skylane/api` are the recommended building blocks for Skylane widgets. They are opinionated, theme-aware, and compose well together. Reach for these components first; drop to [primitives](/widgets/api/primitives) only when you need bespoke layout or presentation.
+
+<CardGroup cols={3}>
+  <Card title="Cards" icon="rectangle" href="/widgets/api/components#cards">
+    Surfaces, grouped actions, and hero content.
+  </Card>
+  <Card title="Sections & Lists" icon="list" href="/widgets/api/components#sections">
+    Structure and scrollable rows.
+  </Card>
+  <Card title="Forms" icon="input-text" href="/widgets/api/components#forms">
+    Inputs, labels, and checkboxes.
+  </Card>
+  <Card title="Overlays & Menus" icon="layers" href="/widgets/api/components#overlays-and-menus">
+    Layered affordances and dropdowns.
+  </Card>
+  <Card title="Toolbars" icon="sliders" href="/widgets/api/components#toolbars">
+    Dense transport controls and actions.
+  </Card>
+  <Card title="Utility" icon="sparkles" href="/widgets/api/components#utility">
+    Empty states, badges, and more.
+  </Card>
+</CardGroup>
+
+---
+
+## Cards
+
+Use `Card` for surfaces, grouped actions, and hero content. A card is the most common top-level container in a widget.
+
+<AccordionGroup>
+  <Accordion title="Card, CardHeader, CardContent, CardFooter, CardTitle, CardDescription" defaultOpen>
+    `Card` accepts a `variant` and a `size` prop. `CardHeader`, `CardContent`, and `CardFooter` all accept an `inset` token for internal padding.
+
+    **`variant`** — controls the card surface color:
+
+    | Value | Description |
+    |---|---|
+    | `default` | Primary surface fill |
+    | `secondary` | Secondary surface fill |
+    | `accent` | Accent brand fill |
+    | `ghost` | Transparent with a secondary border |
+
+    **`size`** — a size preset that sets the card height:
+
+    | Value | Height |
+    |---|---|
+    | `sm` | 94 pt |
+    | `md` | Default (no fixed height) |
+    | `lg` | 110 pt |
+
+    **`inset`** — semantic padding token accepted by `CardHeader`, `CardContent`, and `CardFooter`:
+
+    `none` · `xs` · `sm` · `md` · `lg` · `xl`
+
+    `CardTitle` renders a `title`-variant `Text` in the `primary` tone. `CardDescription` renders a `body`-variant `Text` in the `secondary` tone. You can override `variant` and `tone` on both.
+
+    ```tsx
+    import {
+      Button,
+      Card,
+      CardContent,
+      CardDescription,
+      CardFooter,
+      CardTitle,
+      Overlay,
+      DropdownMenu,
+      DropdownMenuItem,
+      DropdownMenuTriggerButton,
+    } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Card>
+          <Overlay placement="top-end" inset="sm">
+            <DropdownMenu trigger={<DropdownMenuTriggerButton symbol="ellipsis" appearance="overlay" />}>
+              <DropdownMenuItem>Edit</DropdownMenuItem>
+            </DropdownMenu>
+          </Overlay>
+          <CardContent>
+            <CardTitle>Weekly Review</CardTitle>
+            <CardDescription>3 notes waiting for triage</CardDescription>
+          </CardContent>
+          <CardFooter>
+            <Button title="Open" />
+            <Button title="Dismiss" variant="secondary" />
+          </CardFooter>
+        </Card>
+      );
+    }
+    ```
+
+    <Tip>
+      Place an `<Overlay>` as a direct child of `<Card>` to layer a settings button or status badge over the card surface.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Sections
+
+Use `Section` to group related content with consistent vertical spacing. `SectionHeader`, `SectionTitle`, and `SectionDescription` provide semantic header structure within a section.
+
+<AccordionGroup>
+  <Accordion title="Section, SectionHeader, SectionTitle, SectionDescription" defaultOpen>
+    `Section` renders as a vertical `Stack` with `md` spacing by default. Pass a `spacing` token to adjust.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `spacing` | `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` \| `number` | `"md"` | Vertical spacing between children |
+    | `inset` | `"none"` \| `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` | — | Padding inside the section |
+
+    `SectionTitle` renders as `subtitle`-variant text in the `primary` tone. `SectionDescription` renders as `caption`-variant text in the `secondary` tone.
+
+    ```tsx
+    import {
+      Section,
+      SectionHeader,
+      SectionTitle,
+      SectionDescription,
+      Card,
+      CardContent,
+      CardTitle,
+    } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Section spacing="md">
+          <SectionHeader>
+            <SectionTitle>Recent Activity</SectionTitle>
+            <SectionDescription>Updated just now</SectionDescription>
+          </SectionHeader>
+          <Card>
+            <CardContent>
+              <CardTitle>Deployed to production</CardTitle>
+            </CardContent>
+          </Card>
+        </Section>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Lists
+
+Use `List` and `ListItem` for structured rows of content. `ListItem` composes `ListItemTitle`, `ListItemDescription`, and `ListItemAction` to build rich rows with leading and trailing accessories.
+
+<AccordionGroup>
+  <Accordion title="List, ListItem, ListItemTitle, ListItemDescription, ListItemAction" defaultOpen>
+    **`List` props:**
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `scrollable` | `boolean` | `false` | Wraps children in a `ScrollView` |
+    | `spacing` | `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` \| `number` | `"sm"` | Vertical spacing between items |
+    | `inset` | token | — | Padding around the list |
+
+    **`ListItem` props:**
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `leadingAccessory` | `ReactNode` | Content rendered before the text block (e.g., `<Checkbox>`, `<Icon>`) |
+    | `trailingAccessory` | `ReactNode` | Content rendered after the action slot |
+    | `onClick` | `() => void` | Press handler (preferred alias for `onPress`) |
+
+    `ListItemTitle` renders body-variant text clamped to one line by default. `ListItemDescription` renders caption-variant secondary text. Wrap trailing action content in `<ListItemAction>` to push it to the end of the row.
+
+    ```tsx
+    import {
+      Checkbox,
+      Description,
+      Field,
+      Input,
+      List,
+      ListItem,
+      ListItemAction,
+      ListItemTitle,
+    } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <>
+          <Field>
+            <Input placeholder="Capture a task" />
+            <Description>Press return to save it.</Description>
+          </Field>
+
+          <List scrollable spacing="sm">
+            <ListItem
+              leadingAccessory={<Checkbox checked />}
+              trailingAccessory={<Input value="2m" disabled />}
+            >
+              <ListItemTitle>Ship camera widget polish</ListItemTitle>
+              <ListItemAction />
+            </ListItem>
+          </List>
+        </>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Forms
+
+Use `Field`, `Label`, `Description`, `Input`, and `Checkbox` to build input groups. `Field` is a vertical stack that keeps labels, inputs, and hint text aligned.
+
+<AccordionGroup>
+  <Accordion title="Field, Label, Description, Input, Checkbox" defaultOpen>
+    **`Input` callback aliases (preferred):**
+
+    | Alias | Receives | Description |
+    |---|---|---|
+    | `onValueChange` | `string` | Called on every keystroke with the unwrapped value |
+    | `onSubmitValue` | `string` | Called when the user presses Return |
+
+    The lower-level `onChange` and `onSubmit` are also supported; they receive `{ value }` payload objects.
+
+    **`Checkbox` callback aliases (preferred):**
+
+    | Alias | Receives | Description |
+    |---|---|---|
+    | `onCheckedChange` | `boolean` | Called with the toggled boolean value |
+
+    ```tsx
+    import {
+      Button,
+      Card,
+      CardContent,
+      CardDescription,
+      CardTitle,
+      Field,
+      Input,
+      Section,
+      useLocalStorage,
+    } from "@skylane/api";
+
+    export default function Widget({ environment }) {
+      const [draft, setDraft] = useLocalStorage("draft", "");
+
+      return (
+        <Section spacing="md">
+          <Card>
+            <CardContent>
+              <CardTitle>Hello from Skylane</CardTitle>
+              <CardDescription>{`Span ${environment.span} • Draft ${draft.length}`}</CardDescription>
+            </CardContent>
+          </Card>
+
+          <Field>
+            <Input
+              value={draft}
+              placeholder="Capture a note"
+              onValueChange={setDraft}
+            />
+          </Field>
+
+          <Button title="Clear" variant="secondary" onClick={() => setDraft("")} />
+        </Section>
+      );
+    }
+    ```
+
+    <Note>
+      `Label` renders as `label`-variant text in the `primary` tone. `Description` renders as `caption`-variant text in the `secondary` tone. Place them inside `<Field>` to keep vertical spacing consistent.
+    </Note>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Overlays and menus
+
+Use `Overlay` to layer affordances like settings buttons or status badges over a parent component. Use `DropdownMenu` and its companions for in-widget menus.
+
+<AccordionGroup>
+  <Accordion title="Overlay" defaultOpen>
+    `Overlay` must be a **direct child** of the component you want to decorate (e.g., `Card`, `Camera`, `Section`). Use the `placement` prop to position it within the parent bounds.
+
+    **`placement` values:**
+
+    `top-start` · `top` · `top-end` · `start` · `center` · `end` · `bottom-start` · `bottom` · `bottom-end`
+
+    The `inset` prop accepts the same semantic tokens as card slots (`none`, `xs`, `sm`, `md`, `lg`, `xl`) and controls how far the overlay is inset from the edge.
+
+    ```tsx
+    import { Card, CardContent, CardTitle, Overlay } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Card>
+          <Overlay placement="top-end" inset="sm">
+            {/* settings button, badge, etc. */}
+          </Overlay>
+          <CardContent>
+            <CardTitle>My Widget</CardTitle>
+          </CardContent>
+        </Card>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="DropdownMenu, DropdownMenuTriggerButton, and menu items" defaultOpen>
+    The preferred pattern uses the `trigger` prop on `DropdownMenu`:
+
+    ```tsx
+    <DropdownMenu trigger={<DropdownMenuTriggerButton symbol="ellipsis" appearance="overlay" />}>
+      <DropdownMenuItem>Edit</DropdownMenuItem>
+    </DropdownMenu>
+    ```
+
+    **`DropdownMenuTriggerButton` props:**
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `symbol` | `string` | `"ellipsis"` | SF Symbol name for the button icon |
+    | `appearance` | `"overlay"` \| `"toolbar"` | `"toolbar"` | Visual style — use `"overlay"` when placed inside an `<Overlay>` |
+    | `size` | `string` | `"sm"` | Icon button size |
+    | `variant` | `string` | `"secondary"` | Icon button variant |
+
+    **Menu item components:**
+
+    | Component | Description |
+    |---|---|
+    | `DropdownMenuItem` | A standard pressable menu item. Use `onClick` as the callback. |
+    | `DropdownMenuCheckboxItem` | A checkable menu item. Use `onCheckedChange` as the callback. |
+    | `DropdownMenuLoadingItem` | A disabled item for indicating a loading state. |
+    | `DropdownMenuErrorItem` | A disabled item for displaying an error message. Accepts an `error` prop or `children`. |
+    | `DropdownMenuSeparator` | A visual divider between menu sections. |
+
+    ```tsx
+    import {
+      Camera,
+      DropdownMenu,
+      DropdownMenuCheckboxItem,
+      DropdownMenuErrorItem,
+      DropdownMenuLoadingItem,
+      DropdownMenuSeparator,
+      DropdownMenuTriggerButton,
+      Overlay,
+    } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Camera>
+          <Overlay placement="top-end" inset="sm">
+            <DropdownMenu
+              trigger={<DropdownMenuTriggerButton symbol="gearshape.fill" appearance="overlay" />}
+            >
+              <DropdownMenuLoadingItem>Loading Cameras…</DropdownMenuLoadingItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuErrorItem>Unable to load cameras</DropdownMenuErrorItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem checked>Mirror Preview</DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem>Show Labels</DropdownMenuCheckboxItem>
+            </DropdownMenu>
+          </Overlay>
+        </Camera>
+      );
+    }
+    ```
+
+    <Tip>
+      For advanced composition you can use `DropdownMenuTrigger` and `DropdownMenuContent` separately, but the `trigger` prop pattern covers most cases.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Toolbars
+
+Use `Toolbar` for dense groups of transport controls or actions. `ToolbarButton` renders as an `IconButton` when you provide `symbol`, or as a labeled `Button` otherwise.
+
+<AccordionGroup>
+  <Accordion title="Toolbar, ToolbarButton" defaultOpen>
+    **`Toolbar` props:**
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `spacing` | token \| `number` | `"sm"` | Horizontal spacing between buttons |
+    | `inset` | token | — | Padding around the toolbar |
+
+    **`ToolbarButton` props:**
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `symbol` | `string` | — | SF Symbol name. When set, renders as `IconButton`. |
+    | `title` | `string` | — | Label text. Used when `symbol` is not set. |
+    | `variant` | `string` | `"secondary"` | Button variant |
+    | `size` | `string` | `"md"` | Button size |
+
+    ```tsx
+    import { Toolbar, ToolbarButton } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Toolbar spacing="lg">
+          <ToolbarButton symbol="backward.fill" variant="secondary" size="md" />
+          <ToolbarButton symbol="play.fill" variant="default" size="xl" />
+          <ToolbarButton symbol="forward.fill" variant="secondary" size="md" />
+        </Toolbar>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Utility
+
+`EmptyState`, `Badge`, and other utility components handle common one-off UI patterns.
+
+<AccordionGroup>
+  <Accordion title="EmptyState" defaultOpen>
+    `EmptyState` displays a centered icon, title, and description — useful when a list or feed has no content yet.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `symbol` | `string` | `"sparkles"` | SF Symbol name for the icon |
+    | `title` | `string` | — | Short heading |
+    | `description` | `string` | — | Supporting text |
+    | `action` | `ReactNode` | — | Action button rendered below the description |
+    | `variant` | `"default"` \| `"secondary"` | `"secondary"` | Icon color — `"default"` uses the accent color |
+
+    ```tsx
+    import { EmptyState, Button } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <EmptyState
+          symbol="tray"
+          title="Nothing here yet"
+          description="Add an item to get started."
+          action={<Button title="Add item" />}
+        />
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Badge">
+    `Badge` is a small pill-shaped label for status indicators, counts, or tags.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `variant` | `"default"` \| `"secondary"` \| `"outline"` | `"default"` | Surface and text color |
+    | `size` | `"md"` \| `"lg"` | `"md"` | Controls padding and icon size |
+    | `symbol` | `string` | — | Optional SF Symbol shown before text |
+
+    ```tsx
+    import { Badge } from "@skylane/api";
+
+    export default function Widget() {
+      return <Badge variant="default" symbol="checkmark">Done</Badge>;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>

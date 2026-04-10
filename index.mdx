@@ -1,97 +1,73 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Skylane: Turn your MacBook notch into a widget hub"
+description: "Skylane turns your MacBook notch into an always-available widget hub. Expand it on hover or click to access your favorite productivity widgets."
 ---
 
-## Setting up
+Skylane lives in your MacBook's notch — that sliver of space at the top of the screen that usually goes to waste. Hover over it or press your shortcut to expand the lane into a full interactive workspace. Organize widgets across multiple named views, and build your own with the Raycast-inspired extensions API.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Install Skylane and get your first widget running in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Views and widgets" icon="grid-2" href="/views-and-widgets">
+    Organize your workspace with multiple views and widget layouts
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Settings" icon="gear" href="/settings">
+    Configure appearance, interaction mode, shortcuts, and updates
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Build a widget" icon="code" href="/widgets/quickstart">
+    Create your own widget with the Skylane SDK and hot-reload dev workflow
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Skylane does
 
-Everything you need to create world-class documentation.
+Skylane repurposes the MacBook notch as a persistent, distraction-free productivity surface. Instead of switching to another app, you expand the lane directly from your current window and interact with widgets without losing focus.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Always available" icon="eye">
+    The lane sits in the notch and expands on hover or a global keyboard shortcut — no Dock or app-switch needed
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Multiple views" icon="table-columns">
+    Create named views and organize widgets across them with a drag-and-drop layout editor
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Custom widgets" icon="puzzle-piece">
+    Build widgets with React and the `@skylane/api` component library, with hot-reload during development
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Download Skylane">
+    Download and install Skylane on macOS 14 or later. The app registers itself in the notch on first launch.
+  </Step>
+  <Step title="Expand the lane">
+    Move your cursor over the notch or press **⌥⌘Space** (the default shortcut) to expand the lane. Click anywhere outside to collapse it.
+  </Step>
+  <Step title="Add your first widget">
+    Open **Settings → Widgets**, then add a widget to your default view. Drag to resize or reorder it in the layout editor.
+  </Step>
+  <Step title="Build your own (optional)">
+    Install the Skylane SDK and run `npx skylane dev` inside a widget package to start building a custom widget with live hot-reload.
+  </Step>
+</Steps>
+
+## Developer SDK
+
+Skylane ships a JavaScript/TypeScript SDK for building custom widgets. Widgets are React components that render inside the lane using the `@skylane/api` component library.
+
+<CardGroup cols={2}>
+  <Card title="Widget development overview" icon="book-open" href="/widgets/overview">
+    Understand the widget model, manifest format, and SDK packages
+  </Card>
+  <Card title="Widget quickstart" icon="play" href="/widgets/quickstart">
+    Scaffold and run your first widget end-to-end
+  </Card>
+  <Card title="Component reference" icon="rectangle-list" href="/widgets/api/components">
+    Browse all primary UI components — Card, List, Field, Toolbar, and more
+  </Card>
+  <Card title="Hooks reference" icon="anchor" href="/widgets/api/hooks">
+    usePreference, useLocalStorage, useCameras, useMedia, and other host-backed hooks
+  </Card>
+</CardGroup>

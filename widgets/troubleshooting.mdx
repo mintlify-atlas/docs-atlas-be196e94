@@ -1,0 +1,101 @@
+---
+title: "Troubleshooting Common Widget Development Issues"
+description: "Diagnose and fix common Skylane widget problems: missing configuration, image failures, lint errors, invisible widgets, and dynamic import build errors."
+---
+
+Most widget development issues fall into a small set of known categories. Work through the relevant section below to identify the root cause and apply the fix.
+
+<AccordionGroup>
+  <Accordion title='"Configuration Required" is shown instead of my widget'>
+    Skylane shows the **Configuration Required** state when one or more `required` preferences have no usable value for the current widget instance.
+
+    **Common causes:**
+
+    - The user has not filled in a required preference yet. Open **Settings → Widgets → Configuration** for the widget instance and supply the missing value.
+    - The field was saved as an empty string. For `textfield` and `password` preferences, an empty string is treated as missing — the user must enter a non-empty value.
+    - A `dropdown` preference has a `default` value that does not appear in the declared `data` array. The resolved value is discarded if it cannot be matched to a valid option.
+
+    **Example of a broken dropdown default:**
+
+    ```json
+    {
+      "name": "theme",
+      "type": "dropdown",
+      "default": "system",
+      "data": [
+        { "title": "Dark", "value": "dark" },
+        { "title": "Light", "value": "light" }
+      ]
+    }
+    ```
+
+    `"system"` is not in `data`, so the default is invalid. Either add `{ "title": "System", "value": "system" }` to `data` or change `default` to `"dark"` or `"light"`.
+  </Accordion>
+
+  <Accordion title="Remote image is not loading">
+    Remote images are fetched by the Skylane host pipeline, not by widget code. The two most common reasons an image fails to load are:
+
+    - **The URL uses `http://` instead of `https://`.** Only `https://` URLs are supported. Update the URL (or the preference value) to use HTTPS.
+    - **The URL does not return an image.** The host validates that the response has an image content type. If the URL redirects to an HTML error page, returns JSON, or requires authentication, the image will not display.
+
+    Remote image requests are anonymous — no custom headers, cookies, or auth tokens are sent. If your image origin requires authentication, use a publicly accessible URL or bundle the image as a local asset under `assets/` instead.
+  </Accordion>
+
+  <Accordion title="skylane lint fails">
+    `skylane lint` validates the manifest and entry file. Check each of the following in order:
+
+    1. **The `skylane` manifest block is missing from `package.json`.** Add it at the top level of your `package.json`:
+
+    ```json
+    {
+      "skylane": {
+        "id": "com.acme.hello",
+        "title": "Hello",
+        "icon": "sparkles",
+        "minSpan": 3,
+        "maxSpan": 6,
+        "entry": "src/index.tsx"
+      }
+    }
+    ```
+
+    2. **The `entry` path does not point to a real file.** Verify that the path in `entry` exists on disk relative to `package.json`. The default is `src/index.tsx`.
+
+    3. **A preference uses an unsupported type or field name.** Supported types are `textfield`, `password`, `checkbox`, `dropdown`, and `camera`. Field names must match the declared list exactly: `name`, `title`, `description`, `type`, `required`, `placeholder`, `default`, `label` (checkbox only), `data` (dropdown only).
+
+    4. **`minSpan` or `maxSpan` values are invalid.** Both must be integers. `minSpan` must be greater than `0`. `maxSpan` must be greater than or equal to `minSpan`. The host supports up to `12` columns.
+  </Accordion>
+
+  <Accordion title="Widget is not appearing after skylane dev starts">
+    If `skylane dev` starts without build errors but the widget does not appear in Skylane:
+
+    - **The Skylane app is not running.** `skylane dev` registers the widget with the running app. Start Skylane first, then run `npx skylane dev` again (or leave the dev server running and launch Skylane — registration is retried automatically).
+    - **There is a build error.** Check the terminal running `skylane dev`. Any TypeScript or bundler error will be printed there and will prevent the widget from registering.
+    - **The widget has not been added to a panel.** A registered widget still needs to be added to a panel in Skylane before it appears. Open Skylane, add the widget from the widget picker, and confirm it is visible in the panel.
+  </Accordion>
+
+  <Accordion title='Build error: "dynamic import is not supported"'>
+    The Skylane bundler does not support dynamic `import(...)` expressions. If your widget code or any dependency it imports uses a dynamic import, the build will fail with an error.
+
+    **Replace dynamic imports with static imports:**
+
+    ```tsx
+    // Before — causes a build error
+    const { parse } = await import("some-library");
+    ```
+
+    ```tsx
+    // After — static import at the top of the file
+    import { parse } from "some-library";
+    ```
+
+    If the dynamic import is inside a third-party package rather than your own code, you have two options:
+
+    - Find an alternative package that uses only static imports.
+    - Vendor (copy and modify) the relevant module with the dynamic import removed.
+
+    <Warning>
+      Conditional dynamic imports used for code splitting are also unsupported. Restructure the code to import all modules statically at the module level.
+    </Warning>
+  </Accordion>
+</AccordionGroup>

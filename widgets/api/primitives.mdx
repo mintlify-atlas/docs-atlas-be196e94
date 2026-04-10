@@ -1,0 +1,513 @@
+---
+title: "Primitives Reference for Skylane Widget Layout"
+description: "Low-level layout, typography, media, and interactive primitives in @skylane/api for bespoke widget composition beyond the standard components."
+---
+
+Primitives give you direct access to the underlying building blocks of the widget UI. Use them when the [primary components](/widgets/api/components) don't give you the flexibility you need — for example, custom layout containers, freeform typography, or clipped image frames. For most widgets, you should reach for `Card`, `Section`, `List`, `Field`, and `DropdownMenu` first.
+
+<CardGroup cols={3}>
+  <Card title="Layout" icon="layout-grid" href="/widgets/api/primitives#layout">
+    Stack, Inline, Spacer, Section
+  </Card>
+  <Card title="Typography" icon="type" href="/widgets/api/primitives#typography">
+    Text with variant and tone
+  </Card>
+  <Card title="Media" icon="image" href="/widgets/api/primitives#media">
+    Icon, Image, Camera
+  </Card>
+  <Card title="Interactive" icon="mouse-pointer" href="/widgets/api/primitives#interactive">
+    Button, Row, IconButton, Input, Checkbox
+  </Card>
+  <Card title="Containers" icon="square" href="/widgets/api/primitives#containers">
+    ScrollView, Divider, Circle, RoundedRect
+  </Card>
+  <Card title="Functions" icon="link" href="/widgets/api/primitives#openurl">
+    openURL
+  </Card>
+</CardGroup>
+
+---
+
+## Layout
+
+<AccordionGroup>
+  <Accordion title="Stack" defaultOpen>
+    `Stack` arranges children vertically. It is the foundational layout primitive; most components in `@skylane/api` are composed from `Stack` internally.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `spacing` | `number` | Gap between children in points |
+    | `alignment` | `string` | Horizontal alignment: `"leading"`, `"center"`, `"trailing"` |
+    | `padding` | `object` | Edge insets: `{ top, leading, trailing, bottom, horizontal, vertical }` |
+    | `frame` | `object` | Sizing constraints: `{ width, height, maxWidth, maxHeight }` |
+
+    ```tsx
+    import { Stack, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Stack spacing={8} alignment="leading">
+          <Text variant="title">Hello</Text>
+          <Text variant="body" tone="secondary">Subtitle text</Text>
+        </Stack>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Inline">
+    `Inline` arranges children horizontally. Use it to build rows of controls or mixed text/icon layouts.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `spacing` | `number` | Gap between children in points |
+    | `alignment` | `string` | Vertical alignment: `"top"`, `"center"`, `"bottom"` |
+    | `padding` | `object` | Edge insets |
+    | `frame` | `object` | Sizing constraints |
+
+    ```tsx
+    import { Inline, Icon, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Inline spacing={6} alignment="center">
+          <Icon symbol="star.fill" size={14} />
+          <Text variant="label">Favorites</Text>
+        </Inline>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Spacer">
+    `Spacer` expands to fill available space along the primary axis. Place it between siblings to push them apart inside a `Stack` or `Inline`.
+
+    ```tsx
+    import { Inline, Spacer, Text, Button } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Inline alignment="center">
+          <Text variant="label">Label</Text>
+          <Spacer />
+          <Button title="Action" variant="secondary" />
+        </Inline>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Section (primitive)">
+    `Section` is also exported as a primitive. Its `spacing` prop accepts named tokens resolved against the active theme.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `spacing` | `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` \| `number` | `"md"` | Vertical spacing between children |
+    | `inset` | `"none"` \| `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` | — | Padding inside the section |
+    | `alignment` | `string` | `"leading"` | Horizontal alignment |
+
+    ```tsx
+    import { Section, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Section spacing="lg">
+          <Text variant="subtitle">Group A</Text>
+          <Text variant="body">Item one</Text>
+          <Text variant="body">Item two</Text>
+        </Section>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Typography
+
+<AccordionGroup>
+  <Accordion title="Text" defaultOpen>
+    `Text` is the only typography primitive. Use `variant` to set the semantic role and `tone` for semantic color meaning.
+
+    **`variant` values:**
+
+    | Value | Use for |
+    |---|---|
+    | `title` | Primary content headings |
+    | `subtitle` | Section headings or secondary titles |
+    | `body` | General-purpose body copy |
+    | `caption` | Supporting, helper, or metadata text |
+    | `label` | Form labels and compact UI labels |
+    | `placeholder` | Placeholder text in inputs or empty states |
+
+    **`tone` values:**
+
+    | Value | Semantic meaning |
+    |---|---|
+    | `primary` | Main content text |
+    | `secondary` | Supporting or de-emphasized text |
+    | `tertiary` | Lowest-emphasis text |
+    | `accent` | Brand highlight |
+    | `success` | Positive or completed state |
+    | `warning` | Cautionary state |
+    | `destructive` | Dangerous or irreversible action |
+    | `onAccent` | Text placed on an accent-colored surface |
+
+    <Note>
+      Use `tone` for semantic meaning, not visual hierarchy. Hierarchy should come from `variant`.
+    </Note>
+
+    ```tsx
+    import { Stack, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Stack spacing={4}>
+          <Text variant="title">Now Playing</Text>
+          <Text variant="caption" tone="secondary">Configured through widget preferences</Text>
+          <Text variant="caption" tone="accent">New</Text>
+        </Stack>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Media
+
+<AccordionGroup>
+  <Accordion title="Icon" defaultOpen>
+    `Icon` renders an SF Symbol. Use it alongside `Text` or as a standalone visual element.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `symbol` | `string` | SF Symbol name (e.g., `"star.fill"`) |
+    | `size` | `number` | Icon size in points |
+    | `weight` | `string` | Symbol weight: `"regular"`, `"semibold"`, `"bold"`, etc. |
+    | `color` | `string` | Hex or theme color value |
+
+    ```tsx
+    import { Icon } from "@skylane/api";
+
+    export default function Widget() {
+      return <Icon symbol="star.fill" size={16} weight="semibold" />;
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Image">
+    `Image` renders a local asset, a remote URL, or a host-managed asset token.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `src` | `string` | — | Image source |
+    | `contentMode` | `"fill"` \| `"fit"` | `"fill"` | How the image fills its frame |
+
+    **Supported `src` formats:**
+
+    | Format | Example |
+    |---|---|
+    | Package-local asset | `"assets/cover.png"` |
+    | Remote URL | `"https://example.com/image.png"` |
+    | Host-managed token | `"skylane-asset://image/<token>"` (e.g., from `media.artwork?.src`) |
+
+    <Note>
+      Remote images are fetched by the host pipeline, not by widget code. Custom headers, cookies, and auth are not supported for remote images.
+    </Note>
+
+    ```tsx
+    import { Image, RoundedRect, usePreference } from "@skylane/api";
+
+    export default function Widget() {
+      const [imageUrl] = usePreference("imageUrl");
+
+      return (
+        <RoundedRect
+          frame={{ width: 72, height: 72 }}
+          clipShape={{ type: "roundedRect", cornerRadius: 18 }}
+        >
+          <Image src={imageUrl} contentMode="fit" />
+        </RoundedRect>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Camera">
+    `Camera` renders a live camera feed. It defaults to filling its available space with a rounded rect clip shape from the active theme.
+
+    ```tsx
+    import { Camera, Overlay, DropdownMenu, DropdownMenuTriggerButton } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Camera>
+          <Overlay placement="top-end" inset="sm">
+            <DropdownMenu
+              trigger={<DropdownMenuTriggerButton symbol="gearshape.fill" appearance="overlay" />}
+            >
+              {/* camera settings */}
+            </DropdownMenu>
+          </Overlay>
+        </Camera>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Interactive
+
+<AccordionGroup>
+  <Accordion title="Button" defaultOpen>
+    `Button` is the primary pressable control. Use `onClick` as the preferred callback (alias for the internal `onPress`).
+
+    **`variant` values:**
+
+    | Value | Description |
+    |---|---|
+    | `default` | Primary filled button |
+    | `secondary` | Secondary filled button |
+    | `outline` | Bordered, unfilled button |
+    | `ghost` | No background or border |
+    | `destructive` | Red destructive action |
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `title` | `string` | Button label |
+    | `variant` | `string` | Visual variant |
+    | `onClick` | `() => void` | Press handler (preferred) |
+
+    ```tsx
+    import { Button } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <>
+          <Button title="Save" onClick={() => {}} />
+          <Button title="Cancel" variant="ghost" onClick={() => {}} />
+          <Button title="Delete" variant="destructive" onClick={() => {}} />
+        </>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Row">
+    `Row` is a pressable horizontal container. Use it to build tappable list rows with full-width hit targets.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `variant` | `"default"` \| `"secondary"` \| `"accent"` \| `"ghost"` | `"default"` | Row surface style |
+    | `onClick` | `() => void` | — | Press handler (preferred) |
+  </Accordion>
+
+  <Accordion title="IconButton">
+    `IconButton` is a pressable icon control with no text label.
+
+    **`variant` values:** `default` · `secondary` · `ghost` · `destructive`
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `symbol` | `string` | — | SF Symbol name |
+    | `variant` | `string` | `"ghost"` | Visual variant |
+    | `size` | `string` | — | Icon button size |
+    | `onClick` | `() => void` | — | Press handler (preferred) |
+
+    ```tsx
+    import { IconButton } from "@skylane/api";
+
+    export default function Widget() {
+      return <IconButton symbol="trash" variant="destructive" onClick={() => {}} />;
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Input (primitive)">
+    `Input` is a text input field. The same `Input` is also available through the `Field` component group; both share the same props.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `value` | `string` | Controlled value |
+    | `placeholder` | `string` | Placeholder text |
+    | `disabled` | `boolean` | Disabled state |
+    | `onValueChange` | `(value: string) => void` | Called on every keystroke (preferred) |
+    | `onSubmitValue` | `(value: string) => void` | Called on Return key (preferred) |
+    | `onChange` | `(payload: { value: string }) => void` | Raw change handler |
+    | `onSubmit` | `(payload: { value: string }) => void` | Raw submit handler |
+  </Accordion>
+
+  <Accordion title="Checkbox (primitive)">
+    `Checkbox` is a toggleable boolean control.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `checked` | `boolean` | Controlled checked state |
+    | `onCheckedChange` | `(checked: boolean) => void` | Called with the new boolean value (preferred) |
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Containers
+
+<AccordionGroup>
+  <Accordion title="ScrollView" defaultOpen>
+    `ScrollView` makes its children scrollable along the vertical axis. Use it for content that may exceed the widget height. `List` uses `ScrollView` internally when you set `scrollable`.
+
+    ```tsx
+    import { ScrollView, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <ScrollView>
+          {Array.from({ length: 20 }, (_, i) => (
+            <Text key={i} variant="body">Row {i + 1}</Text>
+          ))}
+        </ScrollView>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Divider">
+    `Divider` renders a thin horizontal rule. `DropdownMenuSeparator` wraps `Divider` for use inside menus.
+
+    ```tsx
+    import { Divider } from "@skylane/api";
+
+    export default function Widget() {
+      return <Divider />;
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Circle">
+    `Circle` is a circular container. Pass `fill`, `frame`, and other surface props to control its appearance.
+
+    ```tsx
+    import { Circle, Icon } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Circle fill="#3b82f6" frame={{ width: 40, height: 40 }}>
+          <Icon symbol="star.fill" size={16} color="#ffffff" />
+        </Circle>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="RoundedRect">
+    `RoundedRect` is the most versatile container primitive. Use it for image frames, custom card surfaces, or any shape that needs a corner radius.
+
+    | Prop | Type | Description |
+    |---|---|---|
+    | `fill` | `string` | Background fill color |
+    | `strokeColor` | `string` | Border color |
+    | `strokeWidth` | `number` | Border width in points |
+    | `cornerRadius` | `number` | Corner radius in points |
+    | `frame` | `object` | Sizing constraints: `{ width, height, maxWidth, maxHeight }` — pass `"infinity"` for `maxWidth`/`maxHeight` |
+    | `clipShape` | `object` | Clip shape descriptor: `{ type: "roundedRect", cornerRadius: number }` |
+    | `onClick` | `() => void` | Optional press handler |
+
+    ```tsx
+    import { Image, RoundedRect, Stack, Text, usePreference } from "@skylane/api";
+
+    export default function Widget() {
+      const [imageUrl] = usePreference("imageUrl");
+      const [title] = usePreference("title");
+
+      return (
+        <Stack spacing={10}>
+          <RoundedRect
+            fill="#0f172a"
+            frame={{ maxWidth: "infinity", height: 112 }}
+            clipShape={{ type: "roundedRect", cornerRadius: 18 }}
+          >
+            <Image src={imageUrl} contentMode="fit" />
+          </RoundedRect>
+          <Text>{title ?? "Remote image"}</Text>
+          <Text tone="secondary">Configured through widget preferences</Text>
+        </Stack>
+      );
+    }
+    ```
+
+    <Tip>
+      Combine `frame` with `clipShape` to create rounded image frames. Use `contentMode="fit"` on `<Image>` when you want the full image visible without cropping.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Other primitives
+
+<AccordionGroup>
+  <Accordion title="Menu" defaultOpen>
+    `Menu` is the low-level menu primitive that `DropdownMenu` composes internally. In most cases you should use `DropdownMenu` instead. `Menu` accepts a `label` prop for the trigger element and renders menu items as children.
+  </Accordion>
+
+  <Accordion title="Marquee">
+    `Marquee` scrolls its content horizontally when it overflows. It defaults to active scrolling with a short delay.
+
+    | Prop | Type | Default | Description |
+    |---|---|---|---|
+    | `active` | `boolean` | `true` | Whether scrolling is active |
+    | `delay` | `number` | `1.2` | Seconds before scrolling starts |
+    | `speed` | `number` | `30` | Scroll speed in points per second |
+    | `gap` | `number` | `28` | Gap between the end and repeated start |
+    | `fadeEdges` | `boolean` | `true` | Fade the leading and trailing edges |
+
+    ```tsx
+    import { Marquee, Text } from "@skylane/api";
+
+    export default function Widget() {
+      return (
+        <Marquee>
+          <Text variant="body">A very long scrolling title that does not fit</Text>
+        </Marquee>
+      );
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `openURL`
+
+`openURL` opens a URL in the default browser. Call it from button handlers or other event callbacks.
+
+**Signature:**
+
+```ts
+openURL(url: string): Promise<void>
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `url` | `string` | The URL to open. Must be a valid URL — use `https://` for web URLs. |
+
+```tsx
+import { Button, openURL } from "@skylane/api";
+
+export default function Widget() {
+  return (
+    <Button
+      title="Open Docs"
+      onClick={() => openURL("https://example.com/docs")}
+    />
+  );
+}
+```
+
+<Warning>
+  `openURL` is for opening external URLs from a widget action. It opens in the user's default browser and does not support custom headers or auth.
+</Warning>

@@ -1,0 +1,135 @@
+---
+title: 'Widget Manifest: Configuring Your Skylane Widget'
+description: 'Every field in the skylane block of package.json — required fields, optional fields, span rules, theme values, and validation constraints explained.'
+---
+
+The `skylane` block in your widget's `package.json` is the single source of configuration for a Skylane widget. It tells Skylane what to call your widget, how to display it, what column widths it supports, and which preferences users can configure. Every field described below lives directly inside this block.
+
+## Complete example
+
+The following `package.json` shows all available manifest fields, including preferences:
+
+```json package.json
+{
+  "name": "@acme/skylane-widget-dashboard",
+  "private": true,
+  "scripts": {
+    "dev": "skylane dev",
+    "build": "skylane build",
+    "lint": "skylane lint"
+  },
+  "devDependencies": {
+    "skylane": "^0.1.0"
+  },
+  "dependencies": {
+    "@skylane/api": "^0.1.0"
+  },
+  "skylane": {
+    "id": "com.acme.dashboard",
+    "title": "Dashboard",
+    "description": "Live metrics at a glance",
+    "icon": "chart.bar.fill",
+    "minSpan": 3,
+    "maxSpan": 6,
+    "entry": "src/index.tsx",
+    "theme": "indigo",
+    "preferences": [
+      {
+        "name": "apiToken",
+        "title": "API Token",
+        "description": "Your personal API token.",
+        "type": "password",
+        "required": true
+      },
+      {
+        "name": "refreshRate",
+        "title": "Refresh Rate",
+        "type": "dropdown",
+        "default": "60",
+        "data": [
+          { "title": "30 seconds", "value": "30" },
+          { "title": "1 minute",   "value": "60" },
+          { "title": "5 minutes",  "value": "300" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Required fields
+
+<ParamField body="id" type="string" required>
+  Reverse-DNS widget identifier, e.g. `com.acme.hello`. Must be non-empty and unique across all installed widgets. Skylane uses this value as the directory name inside `~/Library/Application Support/Skylane/Widgets/`.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  Display name shown for the widget inside Skylane. Must be non-empty.
+</ParamField>
+
+<ParamField body="icon" type="string" required>
+  SF Symbol name used for the widget icon in Skylane, e.g. `sparkles` or `chart.bar.fill`. Refer to the SF Symbols app for available names.
+</ParamField>
+
+<ParamField body="minSpan" type="number" required>
+  Minimum column span the widget occupies. Must be a positive integer greater than `0`.
+</ParamField>
+
+<ParamField body="maxSpan" type="number" required>
+  Maximum column span the widget occupies. Must be an integer greater than or equal to `minSpan`. The host currently supports up to `12` columns.
+</ParamField>
+
+## Optional fields
+
+<ParamField body="description" type="string">
+  Short description of the widget shown in Skylane settings. Has no effect on widget rendering.
+</ParamField>
+
+<ParamField body="entry" type="string" default="src/index.tsx">
+  Path to the widget entry file, relative to your package directory. The file must exist when you run `skylane dev`, `skylane build`, or `skylane lint`. Defaults to `src/index.tsx`.
+</ParamField>
+
+<ParamField body="theme" type="string">
+  Opt into a curated platform theme. The resolved theme is available in widget code via `useTheme()`. Supported values:
+
+  `neutral` · `amber` · `blue` · `cyan` · `emerald` · `fuchsia` · `green` · `indigo` · `lime` · `orange` · `pink`
+</ParamField>
+
+<ParamField body="preferences" type="Preference[]">
+  Array of preference definitions that Skylane surfaces in **Settings → Widgets → Configuration**. See the [preferences guide](/widgets/preferences) for full field reference and usage examples.
+</ParamField>
+
+## Validation rules
+
+`skylane dev`, `skylane build`, and `skylane lint` all validate the manifest before proceeding. The following rules are enforced:
+
+- `id` and `title` must be non-empty strings.
+- `minSpan` and `maxSpan` must be integers.
+- `minSpan` must be greater than `0`.
+- `maxSpan` must be greater than or equal to `minSpan`.
+- The file pointed to by `entry` must exist on disk.
+- The host currently supports up to `12` columns.
+
+<Warning>
+  If any validation rule fails, the command exits with an error and prints the specific violation. Run `npx skylane lint` at any time to check your manifest without starting a build.
+</Warning>
+
+## Minimal example
+
+If you are just getting started, the following is the smallest valid manifest block:
+
+```json package.json
+{
+  "skylane": {
+    "id": "com.acme.hello",
+    "title": "Hello",
+    "icon": "sparkles",
+    "minSpan": 3,
+    "maxSpan": 6
+  }
+}
+```
+
+<Tip>
+  Use `npx skylane lint` to validate your manifest at any point without triggering a full build.
+</Tip>

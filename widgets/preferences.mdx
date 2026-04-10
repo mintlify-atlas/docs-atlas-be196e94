@@ -1,0 +1,195 @@
+---
+title: "Widget Preferences: Per-Instance Configuration"
+description: "Declare host-managed configuration values in your widget manifest, read them with usePreference, and control rendering when required values are missing."
+---
+
+Widget preferences are configuration values that the host manages on behalf of each widget instance. You declare them in the `skylane` block of `package.json`, users fill them in through **Settings → Widgets → Configuration**, and your widget code reads them with the `usePreference` hook — no network calls, no local state management.
+
+## How preferences work
+
+Preferences are resolved before your widget renders. The resolution order is:
+
+1. Saved value for this widget instance (set by the user in Skylane Settings)
+2. The `default` declared in the manifest
+3. `undefined`
+
+This means preferences are:
+
+- **per widget instance** — two copies of the same widget can have different values
+- **separate from `LocalStorage`** — `LocalStorage.allItems()` does not include preference values
+- **host-controlled** — the user edits them in Skylane Settings, not inside your widget UI
+
+## Reading preference values
+
+Use `usePreference("name")` to read a value. It returns a `[value, setValue]` tuple, consistent with React's `useState` convention.
+
+```tsx
+import { usePreference } from "@skylane/api";
+
+export default function Widget() {
+  const [apiToken] = usePreference("apiToken");
+  const [theme] = usePreference("theme");
+
+  return <Text>{theme ?? "dark"}</Text>;
+}
+```
+
+## Supported preference fields
+
+Declare preferences under `skylane.preferences` in `package.json`. Each entry supports the following fields (Raycast-compatible names):
+
+| Field         | Required | Description                                              |
+| ------------- | -------- | -------------------------------------------------------- |
+| `name`        | Yes      | Identifier used in `usePreference("name")`               |
+| `title`       | Yes      | Label shown in the Settings UI                           |
+| `type`        | Yes      | One of `textfield`, `password`, `checkbox`, `dropdown`, `camera` |
+| `description` | No       | Helper text shown below the field in Settings            |
+| `required`    | No       | If `true`, blocks widget rendering until filled          |
+| `placeholder` | No       | Placeholder text for `textfield` and `password` fields   |
+| `default`     | No       | Fallback value when no instance value is saved           |
+| `label`       | No       | Checkbox label text (used with `type: "checkbox"`)       |
+| `data`        | No       | Array of `{ title, value }` options (used with `type: "dropdown"`) |
+
+### Supported types
+
+- `textfield` — single-line text input
+- `password` — masked text input; value is stored securely
+- `checkbox` — boolean toggle; use the `label` field for its display text
+- `dropdown` — select from a fixed list; populate options with the `data` field
+- `camera` — automatically populated dropdown of capture devices on the user's Mac; resolves to a device ID string
+
+## Complete manifest example
+
+The example below declares all four preference types together:
+
+```json
+{
+  "name": "@acme/skylane-widget-remote-image",
+  "private": true,
+  "scripts": {
+    "dev": "skylane dev",
+    "build": "skylane build",
+    "lint": "skylane lint"
+  },
+  "devDependencies": {
+    "skylane": "^0.1.0"
+  },
+  "dependencies": {
+    "@skylane/api": "^0.1.0"
+  },
+  "skylane": {
+    "id": "com.acme.remote-image",
+    "title": "Remote Image",
+    "description": "Remote image example",
+    "icon": "network",
+    "minSpan": 3,
+    "maxSpan": 12,
+    "entry": "src/index.tsx",
+    "preferences": [
+      {
+        "name": "imageUrl",
+        "title": "Image URL",
+        "description": "HTTPS image URL to display in the widget.",
+        "type": "textfield",
+        "placeholder": "https://example.com/image.png",
+        "required": true
+      },
+      {
+        "name": "caption",
+        "title": "Caption",
+        "type": "textfield",
+        "default": "Remote image"
+      },
+      {
+        "name": "fitImage",
+        "title": "Fit Image",
+        "label": "Show the full image",
+        "type": "checkbox",
+        "default": true
+      },
+      {
+        "name": "theme",
+        "title": "Theme",
+        "type": "dropdown",
+        "default": "dark",
+        "data": [
+          { "title": "Dark", "value": "dark" },
+          { "title": "Light", "value": "light" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+And the corresponding widget code that reads all four preferences:
+
+```tsx
+import { Image, RoundedRect, Stack, Text, usePreference } from "@skylane/api";
+
+export default function Widget() {
+  const [imageUrl] = usePreference("imageUrl");
+  const [caption] = usePreference("caption");
+  const [fitImage] = usePreference("fitImage");
+  const [theme] = usePreference("theme");
+
+  return (
+    <Stack spacing={10}>
+      <RoundedRect
+        fill="#0f172a"
+        frame={{ maxWidth: "infinity", height: 112 }}
+        clipShape={{ type: "roundedRect", cornerRadius: 18 }}
+      >
+        <Image src={imageUrl} contentMode={fitImage ? "fit" : "fill"} />
+      </RoundedRect>
+      <Text>{caption ?? "Remote image"}</Text>
+      <Text tone="secondary">Configured through widget preferences</Text>
+    </Stack>
+  );
+}
+```
+
+## Required preferences
+
+When a preference has `required: true` and no usable value is available, the widget does not render its normal UI. Instead, Skylane displays a **Configuration Required** state. The user can tap through from there to open the widget instance's settings and fill in the missing value.
+
+<Warning>
+  For `textfield` and `password` fields, an empty string is treated as missing. Saving a blank value in Settings does not satisfy a `required` preference — the user must enter a non-empty string.
+</Warning>
+
+Optional preferences without a saved value or `default` resolve to `undefined`. Always guard against `undefined` in your widget code when a preference is not required.
+
+## Editing preferences in Skylane
+
+<Steps>
+  <Step title="Open Settings">
+    Launch Skylane and open **Settings**.
+  </Step>
+  <Step title="Go to Widgets">
+    Select **Widgets** in the Settings sidebar.
+  </Step>
+  <Step title="Select the widget instance">
+    Choose the widget instance from the mirrored panel preview.
+  </Step>
+  <Step title="Open the Configuration tab">
+    Switch to the **Configuration** tab to see all declared preferences for that instance.
+  </Step>
+  <Step title="Update values">
+    Fill in or change the preference values. Text and password fields save on Enter or when focus leaves. Toggles and dropdowns save immediately.
+  </Step>
+</Steps>
+
+## LocalStorage vs preferences
+
+Use the right tool for each kind of state:
+
+<CardGroup cols={2}>
+  <Card title="Use preferences for" icon="sliders" href="/widgets/preferences">
+    User-configured values that Skylane manages: API tokens, account IDs, user-chosen labels, and display modes.
+  </Card>
+  <Card title="Use LocalStorage for" icon="database" href="/widgets/dev-workflow">
+    Widget-owned persisted state that your code controls: cached counters, dismissed UI state, and local widget data.
+  </Card>
+</CardGroup>
+
+Key difference: `LocalStorage` is controlled by your widget code. Preferences are controlled by the host. `LocalStorage.allItems()` does not include preference values, and preferences are not accessible through the `LocalStorage` API.

@@ -1,0 +1,155 @@
+---
+title: 'Skylane Settings: All Options Explained Step by Step'
+description: 'Full reference for every Skylane setting — launch behavior, open mode, hover delay, accent color, global shortcuts, and per-widget configuration.'
+---
+
+The Skylane settings window is a 900 × 620 point panel split into three tabs: **General**, **Widgets**, and **About**. Open it by clicking the Skylane menu bar icon and choosing **Settings**, or press **⌘,** from anywhere in the menu.
+
+## General tab
+
+The **General** tab is divided into five sections.
+
+### System
+
+Controls how Skylane integrates with macOS at the OS level.
+
+| Setting | Description |
+|---|---|
+| **Launch at login** | Registers Skylane with macOS Login Items so it starts automatically when you log in. Enabled by default. |
+| **Show menu bar icon** | Toggles the Skylane icon in the macOS menu bar. Disable this only after setting up a keyboard shortcut, otherwise you will have no way to open Settings. |
+
+<Warning>
+  If you disable **Show menu bar icon** without configuring a keyboard shortcut, you will lose access to Skylane's menu and Settings. Re-enable the icon by launching Skylane again from your Applications folder.
+</Warning>
+
+### Updates
+
+Controls how Skylane checks for and downloads new releases.
+
+| Setting | Description |
+|---|---|
+| **Automatically check for updates** | Polls for new Skylane releases in the background. Enabled by default. |
+| **Automatically download updates** | Downloads available updates silently. Only available when automatic checks are enabled. Not available on all build types. |
+| **Check Now** | Triggers an immediate update check. The button label changes to **Checking…** while the request is in flight. |
+
+### Interaction
+
+Controls how and when the lane expands, and which view is shown on open.
+
+**Open Skylane** — a two-segment control with two modes:
+
+<Tabs>
+  <Tab title="Click">
+    The lane expands when you click the notch area. This is the more deliberate, intentional interaction pattern.
+  </Tab>
+  <Tab title="Hover">
+    The lane expands automatically when your cursor enters the notch area. A **Hover delay** slider appears below when this mode is active.
+  </Tab>
+</Tabs>
+
+**Hover delay** — visible only in Hover mode. Drag the slider to set how long the cursor must rest over the notch before the lane opens. Range: **0.1 s – 1.0 s**, in 0.1 s steps. Default: 0.3 s.
+
+**Remember last view** — when enabled, Skylane reopens on the same view you were using when the lane was last closed. When disabled, it always opens on the first view. Enabled by default.
+
+### Appearance
+
+**Accent color** — a row of six color swatches that tint interactive elements throughout the Skylane UI, including the selected tab indicator, toggle controls, and the active widget border in the Widgets settings preview.
+
+| Swatch | Color |
+|---|---|
+| **White** | Soft white (default) |
+| **Red** | Warm coral-red |
+| **Blue** | Sky blue |
+| **Green** | Mint green |
+| **Orange** | Warm orange |
+| **Pink** | Soft pink |
+
+Click a swatch to apply it immediately. The change is reflected across the entire app without restarting.
+
+### Shortcuts
+
+Controls Skylane's global keyboard shortcut system.
+
+**Keyboard shortcuts** — master toggle. When disabled, no global hotkeys are registered and the shortcut recorder is hidden.
+
+**Toggle Skylane** — visible when shortcuts are enabled. Displays the currently recorded hotkey (default: **⌥⌘Space**). Click **Record Hotkey** to enter recording mode, then press your desired key combination. The new shortcut is saved immediately.
+
+<Note>
+  The toggle shortcut works system-wide — you do not need Skylane to be the frontmost app. It expands the lane when collapsed and collapses it when expanded.
+</Note>
+
+---
+
+## Widgets tab
+
+The **Widgets** tab lets you configure per-instance preferences for every widget placed in any view.
+
+### Mirrored lane preview
+
+At the top of the Widgets tab is a scaled preview of the expanded lane rendered in the same dark style as the real lane. It shows:
+
+- A **tab strip** with one pill-shaped button per view — click a tab to switch to that view's widget grid.
+- A **widget grid** showing all widget instances in the selected view as preview cards. Each card displays the widget's icon, title, and caption.
+
+Click any widget card to select it. A colored border highlights the selected instance, and the configuration panels below update to reflect that widget.
+
+<Info>
+  If you have no widgets placed in any view yet, the preview area shows a placeholder message. Add widgets using the layout editor in the lane first.
+</Info>
+
+### Configuration panel
+
+The **Configuration** section appears below the preview when a widget is selected. It lists all preferences declared by the widget's manifest. Preferences are saved automatically when you move focus out of a field.
+
+The following input types may appear:
+
+<AccordionGroup>
+  <Accordion title="Text field">
+    A single-line text input for freeform string values such as an API base URL or a display label. Changes are committed when you press **Return** or move focus away.
+  </Accordion>
+  <Accordion title="Password">
+    A masked text input for sensitive values like API keys or tokens. The entered value is stored securely and is never displayed in plain text.
+  </Accordion>
+  <Accordion title="Checkbox">
+    A toggle switch for boolean on/off preferences.
+  </Accordion>
+  <Accordion title="Dropdown">
+    A menu populated with the options defined in the widget's manifest. Click to open the menu and select a value.
+  </Accordion>
+  <Accordion title="Camera">
+    A dropdown automatically populated with the capture devices currently available on your Mac. Skylane queries macOS for connected cameras and microphones, so the list updates if you plug in or remove a device.
+  </Accordion>
+</AccordionGroup>
+
+Preferences marked with a **Required** badge must have a value set before the widget can function correctly.
+
+### Info panel
+
+The **Info** section below **Configuration** shows read-only metadata for the selected widget instance:
+
+| Field | Description |
+|---|---|
+| **View** | The name of the view this instance belongs to |
+| **Span** | Width in columns, e.g., "4 columns wide" |
+| **Start position** | The starting column number (1-indexed in the UI) |
+| **Widget ID** | The widget package identifier, e.g., `com.skylane.music` |
+| **Instance ID** | A unique UUID for this specific placed instance |
+
+---
+
+## About tab
+
+The **About** tab shows the app name, version string (e.g., "Version 1.0 (1)"), and bundle identifier. It also provides quick links to the project's GitHub repository, the issues tracker, and the developer's profile pages.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Views and widgets" icon="layout-grid" href="/views-and-widgets">
+    Create views, arrange widgets on the grid, and resize instances.
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/keyboard-shortcuts">
+    Set a global hotkey to toggle Skylane from any app.
+  </Card>
+</CardGroup>

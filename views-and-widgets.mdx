@@ -1,0 +1,138 @@
+---
+title: "Views and Widgets: Workspaces and Layout Grid"
+description: "Create and manage named views, arrange widgets on Skylane's 12-column grid, and configure per-instance widget preferences for each placed widget."
+---
+
+Views are the named workspaces that live inside the expanded Skylane lane. Each view has its own independent widget layout, and you switch between them using the tab strip at the top of the expanded lane. Skylane ships with three default views — **Home**, **Focus**, and **Plan** — and you can create as many custom views as you need.
+
+## Managing views
+
+### Creating a view
+
+<Steps>
+  <Step title="Open the expanded lane">
+    Click the notch area (or hover, depending on your open mode) to expand Skylane.
+  </Step>
+  <Step title="Open the layout editor">
+    Click the **+** button at the end of the tab strip to add a new view.
+  </Step>
+  <Step title="Name your view">
+    Type a name for the view and choose an icon from the available icon picker. Press **Return** to confirm.
+  </Step>
+</Steps>
+
+### Renaming a view
+
+<Steps>
+  <Step title="Right-click the view tab">
+    Right-click (or Control-click) the tab in the strip to open the context menu.
+  </Step>
+  <Step title="Select Rename">
+    Choose **Rename** from the context menu, type the new name, and press **Return**.
+  </Step>
+</Steps>
+
+<Tip>
+  Enable **Remember last view** in **Settings** → **General** → **Interaction** so Skylane reopens on the same view you were using when you last closed it.
+</Tip>
+
+## The widget layout grid
+
+Every view uses a **12-column grid**. Each widget occupies a contiguous run of columns defined by two properties:
+
+| Property | Description |
+|---|---|
+| `span` | How many columns wide the widget is |
+| `startColumn` | The zero-indexed column where the widget begins |
+
+A widget with `span: 4` and `startColumn: 0` fills columns 1–4, leaving columns 5–12 available for other widgets. The total span of all widgets in a view cannot exceed 12 columns.
+
+## Adding, removing, and resizing widgets
+
+### Adding a widget
+
+<Steps>
+  <Step title="Open the layout editor">
+    In the expanded lane, click the **Edit Layout** button (pencil icon) to enter edit mode.
+  </Step>
+  <Step title="Choose a widget from the catalog">
+    The widget catalog slides into view. Click a widget to add it at the next available column position.
+  </Step>
+  <Step title="Confirm the layout">
+    Click **Done** to exit the layout editor and save your changes.
+  </Step>
+</Steps>
+
+### Removing a widget
+
+In the layout editor, hover over the widget you want to remove and click the **×** button that appears in its corner.
+
+### Resizing a widget
+
+<Steps>
+  <Step title="Enter the layout editor">
+    Click the **Edit Layout** button to enter edit mode.
+  </Step>
+  <Step title="Select the widget">
+    Click the widget to select it. Resize handles appear on its left and right edges.
+  </Step>
+  <Step title="Drag to resize">
+    Drag a handle to grow or shrink the widget. The layout snaps to full columns. A widget cannot be resized below its minimum span or above its maximum span, as defined in its manifest.
+  </Step>
+</Steps>
+
+<Note>
+  Widgets have a minimum and maximum span set by their author. If a span control is greyed out, the widget has reached its limit in that direction.
+</Note>
+
+### Repositioning widgets
+
+Use the arrow buttons that appear when a widget is selected in the layout editor to swap it left or right with its neighbor.
+
+## Configuring per-widget preferences
+
+Many widgets expose configurable preferences — API keys, camera selection, display toggles, and so on. These are set per-instance, so the same widget type can have different settings in different views.
+
+<Steps>
+  <Step title="Open Settings">
+    Click the Skylane menu bar icon and choose **Settings**, or press **⌘,**.
+  </Step>
+  <Step title="Go to the Widgets tab">
+    Click **Widgets** in the settings tab bar.
+  </Step>
+  <Step title="Select a view and widget">
+    Use the mirrored lane preview at the top of the page to navigate to the correct view tab, then click a widget card to select it.
+  </Step>
+  <Step title="Edit the Configuration tab">
+    The **Configuration** panel below the preview shows all editable preferences for that instance. Changes are saved automatically when you leave each field.
+  </Step>
+</Steps>
+
+<AccordionGroup>
+  <Accordion title="Preference types">
+    Widgets can expose the following preference controls:
+
+    - **Text field** — freeform text input, e.g., an API endpoint or display label
+    - **Password** — masked text input for secrets and API keys; stored securely
+    - **Checkbox** — boolean toggle for on/off options
+    - **Dropdown** — single-select menu from a predefined list of options
+    - **Camera** — dropdown auto-populated with available capture devices on your Mac
+  </Accordion>
+  <Accordion title="Required preferences">
+    Preferences marked **Required** must be filled in before the widget can function. They are highlighted with a yellow "Required" badge in the Configuration panel.
+  </Accordion>
+  <Accordion title="Viewing widget metadata">
+    The **Info** panel (below the Configuration panel) shows read-only metadata for the selected widget instance: its view name, span in columns, start position, widget ID, and instance ID. This information is useful when debugging or reporting issues with a specific widget.
+  </Accordion>
+</AccordionGroup>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Settings" icon="gear" href="/settings">
+    Control launch behavior, appearance, open mode, and keyboard shortcuts.
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/keyboard-shortcuts">
+    Toggle the lane and open settings without touching the mouse.
+  </Card>
+</CardGroup>

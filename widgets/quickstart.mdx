@@ -1,0 +1,185 @@
+---
+title: "Build and run your first Skylane widget"
+description: "A step-by-step guide to creating, running, and hot-reloading a Skylane widget using the skylane CLI and the @skylane/api component library."
+---
+
+This guide walks you through creating a working Skylane widget from an empty directory to a live, hot-reloading component running inside the Skylane lane. The whole process takes about five minutes.
+
+<Steps>
+  <Step title="Check requirements">
+    Before you start, make sure you have the following in place:
+
+    - **macOS 14 or later** — Skylane currently runs on macOS only.
+    - **Node.js 20 or later** — check with `node --version`.
+    - **Skylane app running** — the Skylane app must be open and running on your Mac for the widget to appear and hot-reload during development.
+  </Step>
+
+  <Step title="Create a widget package directory">
+    Create a directory for your widget and initialise a `package.json` inside it:
+
+    ```bash
+    mkdir my-widget
+    cd my-widget
+    npm init -y
+    ```
+
+    The recommended package layout is:
+
+    ```text
+    my-widget/
+      package.json
+      assets/
+      src/
+        index.tsx
+    ```
+
+    The `assets/` directory is optional — add it when you have local images or other static files to bundle with the widget.
+  </Step>
+
+  <Step title="Install the SDK">
+    Install both SDK packages. `skylane` is a dev dependency (the CLI toolchain); `@skylane/api` is a runtime dependency (the component library your widget imports):
+
+    ```bash
+    npm install --save-dev skylane
+    npm install @skylane/api
+    ```
+  </Step>
+
+  <Step title="Add the skylane manifest to package.json">
+    Open `package.json` and add the `skylane` block and the recommended npm scripts. Below is a complete working example:
+
+    ```json package.json
+    {
+      "name": "@acme/skylane-widget-hello",
+      "private": true,
+      "scripts": {
+        "dev": "skylane dev",
+        "build": "skylane build",
+        "lint": "skylane lint"
+      },
+      "devDependencies": {
+        "skylane": "^0.1.0"
+      },
+      "dependencies": {
+        "@skylane/api": "^0.1.0"
+      },
+      "skylane": {
+        "id": "com.acme.hello",
+        "title": "Hello",
+        "icon": "sparkles",
+        "minSpan": 3,
+        "maxSpan": 6,
+        "entry": "src/index.tsx"
+      }
+    }
+    ```
+
+    The required manifest fields are `id`, `title`, `icon`, `minSpan`, and `maxSpan`. The `entry` field defaults to `src/index.tsx` if omitted.
+
+    <Note>
+      `id` must be unique across widgets. Use a reverse-DNS string like `com.yourname.widgetname` to avoid collisions.
+    </Note>
+  </Step>
+
+  <Step title="Create src/index.tsx">
+    Create the `src/` directory and write the entry file. The widget must export a default React function. Here is a minimal working widget that uses `useLocalStorage` to persist a note draft and reads `environment.span` to log its current width:
+
+    ```tsx src/index.tsx
+    import {
+      Button,
+      Card,
+      CardContent,
+      CardDescription,
+      CardTitle,
+      Field,
+      Input,
+      Section,
+      useLocalStorage,
+    } from "@skylane/api";
+
+    export default function Widget({ environment }) {
+      const [draft, setDraft] = useLocalStorage("draft", "");
+
+      console.info(`render span=${environment.span} draft=${draft.length}`);
+
+      return (
+        <Section spacing="md">
+          <Card>
+            <CardContent>
+              <CardTitle>Hello from Skylane</CardTitle>
+              <CardDescription>{`Span ${environment.span} • Draft ${draft.length}`}</CardDescription>
+            </CardContent>
+          </Card>
+
+          <Field>
+            <Input
+              value={draft}
+              placeholder="Capture a note"
+              onValueChange={setDraft}
+            />
+          </Field>
+
+          <Button title="Clear" variant="secondary" onClick={() => setDraft("")} />
+        </Section>
+      );
+    }
+    ```
+
+    `environment.span` tells the widget how many grid columns it currently occupies. Use it to adapt layout between narrow and wide placements. `useLocalStorage` persists the draft across widget reloads without any additional setup.
+  </Step>
+
+  <Step title="Run npx skylane dev">
+    Start the development server from inside your widget directory:
+
+    ```bash
+    npx skylane dev
+    ```
+
+    Or use the npm script you added in step 4:
+
+    ```bash
+    npm run dev
+    ```
+
+    `skylane dev` does the following in one command:
+
+    - Builds the widget into `.skylane/build/index.cjs`
+    - Copies any package-local assets into `.skylane/build/assets`
+    - Registers the local widget with the running Skylane app for development
+    - Watches `package.json`, `src/`, and `assets/` for changes
+    - Rebuilds and signals Skylane to reload the widget on every save
+    - Prints build output in the terminal
+
+    Keep this terminal session open while you develop.
+
+    <Tip>
+      If the build fails, run `npx skylane lint` to validate the manifest and entry file. Common issues are a missing `entry` file or an invalid manifest field.
+    </Tip>
+  </Step>
+
+  <Step title="See the widget in Skylane and edit to hot-reload">
+    Open the Skylane app. Your widget appears in the lane under the title you set in the manifest (`Hello` in this example).
+
+    The development loop from here is:
+
+    1. Edit `src/index.tsx` (or any file under `src/` or `assets/`)
+    2. Save the file
+    3. Skylane hot-reloads the widget automatically — no refresh needed
+
+    Build output and `console.info` logs appear in the terminal where `skylane dev` is running. To stop the dev server, press `Ctrl+C`.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Manifest reference" icon="file-json" href="/widgets/manifest">
+    Explore every manifest field including optional `theme`, `description`, and `preferences`.
+  </Card>
+  <Card title="Dev workflow" icon="terminal" href="/widgets/dev-workflow">
+    Learn about `skylane build`, `skylane lint`, and the full dev lifecycle in detail.
+  </Card>
+  <Card title="Components" icon="layout-panel-left" href="/widgets/api/components">
+    Browse every component in `@skylane/api` with props and usage examples.
+  </Card>
+</CardGroup>

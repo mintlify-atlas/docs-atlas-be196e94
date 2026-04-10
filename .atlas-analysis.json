@@ -1,0 +1,88 @@
+{
+  "projectType": "saas",
+  "projectName": "Skylane",
+  "projectDescription": "A macOS productivity app that turns your MacBook notch into an always-available widget hub, with a developer SDK for building custom widgets.",
+  "theme": "willow",
+  "primaryColor": "#6366f1",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Using Skylane",
+            "pages": [
+              "views-and-widgets",
+              "settings",
+              "keyboard-shortcuts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Widget Development",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "widgets/overview",
+              "widgets/quickstart"
+            ]
+          },
+          {
+            "group": "Building Widgets",
+            "pages": [
+              "widgets/manifest",
+              "widgets/dev-workflow",
+              "widgets/preferences",
+              "widgets/images",
+              "widgets/troubleshooting"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "widgets/api/components",
+              "widgets/api/primitives",
+              "widgets/api/hooks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "MacBook notch widget hub — expands on hover or click for quick access to widgets",
+    "Multiple named views for organizing different widget sets",
+    "Hot-reload widget development workflow with `skylane dev`",
+    "Raycast-inspired extensions API for building custom widgets with React/JSX",
+    "Per-instance widget preferences with support for text, password, checkbox, dropdown, and camera types",
+    "Host-backed hooks for cameras, media playback, local storage, and async data",
+    "Keyboard shortcut to toggle the lane from anywhere on macOS",
+    "Global app settings with accent color, launch at login, hover delay, and update management"
+  ],
+  "publicApiSurface": [
+    "skylane dev — start hot-reload widget development",
+    "skylane build — create a production widget bundle",
+    "skylane lint — validate widget manifest and entry file",
+    "@skylane/api — React component library for widget UIs",
+    "Card, Section, List, Field, Toolbar, DropdownMenu — primary UI components",
+    "Stack, Inline, Text, Icon, Image, Button, Input, Checkbox — low-level primitives",
+    "usePreference(name) — read host-managed widget configuration values",
+    "useLocalStorage(key, default) — persisted widget-owned state",
+    "useCameras() — host-backed camera resource with selection state",
+    "useMedia() — host-backed now-playing state and transport controls",
+    "usePromise(), useFetch() — async data hooks",
+    "useTheme() — access the resolved widget theme for advanced customization",
+    "Widget manifest (skylane block in package.json) — id, title, icon, minSpan, maxSpan, entry, preferences"
+  ]
+}

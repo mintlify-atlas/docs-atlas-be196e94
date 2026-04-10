@@ -1,0 +1,81 @@
+---
+title: "Keyboard Shortcuts: Toggle Skylane from Anywhere"
+description: "Reference for Skylane's global hotkeys — default toggle shortcut ⌥⌘Space, how to record a custom hotkey, and how to disable shortcuts when needed."
+---
+
+Skylane registers a single global hotkey that lets you expand or collapse the lane from any application — no mouse required. Keyboard shortcuts are enabled by default, and the toggle shortcut is set to **⌥⌘Space** (Option + Command + Space) out of the box.
+
+## Available shortcuts
+
+| Action | Default shortcut | Configurable |
+|---|---|---|
+| Toggle Skylane (expand / collapse) | **⌥⌘Space** | Yes |
+| Open Settings | **⌘,** (from the menu bar icon menu) | No |
+
+### Toggle behavior
+
+Pressing the toggle shortcut when the lane is **collapsed** expands it. Pressing it again when the lane is **expanded** collapses it. The shortcut works system-wide — Skylane does not need to be the frontmost application.
+
+### Opening Settings
+
+Press **⌘,** while the Skylane menu bar icon menu is open, or click the menu bar icon and choose **Settings**. This shortcut follows the standard macOS convention and is not configurable.
+
+---
+
+## Changing the toggle shortcut
+
+<Steps>
+  <Step title="Open Settings">
+    Click the Skylane menu bar icon and choose **Settings**, or press **⌘,**.
+  </Step>
+  <Step title="Go to General → Shortcuts">
+    Select the **General** tab, then scroll down to the **Shortcuts** section.
+  </Step>
+  <Step title="Click Record Hotkey">
+    Click the **Record Hotkey** button next to **Toggle Skylane**. The button label changes to indicate it is listening for input.
+  </Step>
+  <Step title="Press your new key combination">
+    Press the key combination you want to use. Skylane captures it immediately and saves it as the new shortcut. The button updates to display the recorded combination.
+  </Step>
+</Steps>
+
+<Tip>
+  Use a combination that includes at least one modifier key (⌘, ⌥, ⌃, or ⇧) to avoid conflicts with normal typing. Combinations that include both ⌥ and ⌘ are unlikely to clash with other apps.
+</Tip>
+
+---
+
+## Disabling keyboard shortcuts
+
+If you do not want Skylane to register any global hotkeys — for example, to avoid conflicts with another app — you can turn off the entire shortcuts system.
+
+<Steps>
+  <Step title="Open Settings">
+    Click the Skylane menu bar icon and choose **Settings**, or press **⌘,**.
+  </Step>
+  <Step title="Go to General → Shortcuts">
+    Select the **General** tab, then scroll down to the **Shortcuts** section.
+  </Step>
+  <Step title="Turn off Keyboard shortcuts">
+    Toggle the **Keyboard shortcuts** switch to the off position. The shortcut recorder row disappears and all global hotkeys are immediately unregistered.
+  </Step>
+</Steps>
+
+<Warning>
+  When keyboard shortcuts are disabled, the only way to open Skylane is by clicking or hovering on the notch, or using the menu bar icon. Make sure the menu bar icon is visible (**Settings** → **General** → **System** → **Show menu bar icon**) before disabling shortcuts.
+</Warning>
+
+To re-enable shortcuts, return to **Settings** → **General** → **Shortcuts** and toggle **Keyboard shortcuts** back on. The previous shortcut is restored automatically.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Settings" icon="gear" href="/settings">
+    Full reference for General, Widgets, and About settings tabs.
+  </Card>
+  <Card title="Views and widgets" icon="layout-grid" href="/views-and-widgets">
+    Manage views and configure widget preferences.
+  </Card>
+</CardGroup>

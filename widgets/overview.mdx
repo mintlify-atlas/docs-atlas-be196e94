@@ -1,0 +1,146 @@
+---
+title: "Skylane Widget SDK — Conceptual Overview"
+description: "Learn how Skylane widgets work: the npm package model, the two SDK packages, the manifest schema, the render function, and the 12-column grid."
+---
+
+Skylane widgets are React components that run inside the Skylane lane. Each widget is an ordinary npm package that declares a `skylane` manifest block in its `package.json` — there is no separate config file and no build-system plugin required. You write a React function, describe the widget through the manifest, and Skylane takes care of rendering, theming, and lifecycle.
+
+## The two SDK packages
+
+Building a widget requires two packages working together.
+
+<CardGroup cols={2}>
+  <Card title="skylane" icon="terminal">
+    The CLI toolchain. Install it as a dev dependency with `npm install --save-dev skylane`. It provides the `dev`, `build`, and `lint` sub-commands used during local development and in CI.
+  </Card>
+  <Card title="@skylane/api" icon="package">
+    The component library your widget imports at runtime. Install it as a regular dependency with `npm install @skylane/api`. It exports product components, low-level primitives, and host-backed hooks.
+  </Card>
+</CardGroup>
+
+<Note>
+  `skylane` is a dev dependency because it is only needed to build and develop the widget. `@skylane/api` is a regular dependency because it is imported by your widget code at runtime.
+</Note>
+
+## The manifest
+
+Every widget declares a `skylane` block directly inside `package.json`. Skylane reads this block to register, display, and validate the widget.
+
+**Required fields:**
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | Unique reverse-DNS identifier, e.g. `com.acme.hello` |
+| `title` | string | Display name shown in Skylane |
+| `icon` | string | SF Symbol name for the widget icon |
+| `minSpan` | integer | Minimum column width (must be greater than `0`) |
+| `maxSpan` | integer | Maximum column width (must be `>= minSpan`) |
+
+**Optional fields:**
+
+| Field | Type | Description |
+|---|---|---|
+| `entry` | string | Entry file path; defaults to `src/index.tsx` |
+| `description` | string | Short description of the widget |
+| `theme` | string | Platform color theme (see supported values below) |
+| `preferences` | array | Host-managed per-instance configuration values |
+
+A minimal manifest looks like this:
+
+```json package.json (skylane block)
+"skylane": {
+  "id": "com.acme.hello",
+  "title": "Hello",
+  "icon": "sparkles",
+  "minSpan": 3,
+  "maxSpan": 6,
+  "entry": "src/index.tsx"
+}
+```
+
+## The render function
+
+Your widget exports a single default React function. Skylane calls it with an `environment` object that describes the current rendering context.
+
+```tsx src/index.tsx
+export default function Widget({ environment }) {
+  return <Section spacing="md">...</Section>;
+}
+```
+
+The most useful field on `environment` is `environment.span` — the number of grid columns the widget currently occupies. Use it to make your widget width-responsive:
+
+```tsx src/index.tsx
+export default function Widget({ environment }) {
+  console.info(`render span=${environment.span}`);
+  // Adapt layout based on how wide the widget is
+}
+```
+
+<Tip>
+  Theme information is available through `useTheme()` from `@skylane/api`, not through `environment`. Standard components resolve against the active theme automatically, so most widgets do not need to call `useTheme()` directly.
+</Tip>
+
+## The 12-column grid
+
+Skylane uses a 12-column layout grid. `minSpan` and `maxSpan` in the manifest define the sizing range the widget supports.
+
+- `minSpan` must be greater than `0`
+- `maxSpan` must be `>= minSpan`
+- The maximum value Skylane currently supports is `12`
+
+A widget with `"minSpan": 3, "maxSpan": 6` can occupy 3, 4, 5, or 6 columns. A widget with `"minSpan": 3, "maxSpan": 12` can stretch to fill the full lane width.
+
+## Supported themes
+
+Set `"theme"` in the manifest to opt the widget into a curated platform color palette. Standard components resolve their colors from the active theme automatically.
+
+<Tabs>
+  <Tab title="Neutral">
+    `neutral`
+  </Tab>
+  <Tab title="Color themes">
+    `amber`, `blue`, `cyan`, `emerald`, `fuchsia`, `green`, `indigo`, `lime`, `orange`, `pink`
+  </Tab>
+</Tabs>
+
+Omitting `theme` leaves the widget in the default neutral palette. Call `useTheme()` from `@skylane/api` when you need to access resolved color tokens directly in your component code.
+
+## Preferences
+
+Widgets can declare per-instance user preferences in the manifest under the `preferences` key. Preferences are edited by the user inside Skylane settings and read in widget code with the `usePreference("name")` hook. They are separate from `LocalStorage` and intended for user-facing configuration such as API tokens, account IDs, and display modes.
+
+```json package.json (preferences example)
+"preferences": [
+  {
+    "name": "imageUrl",
+    "title": "Image URL",
+    "type": "textfield",
+    "required": true
+  }
+]
+```
+
+Supported preference types are `textfield`, `password`, `checkbox`, `dropdown`, and `camera`.
+
+---
+
+## Continue reading
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/widgets/quickstart">
+    Build and run your first widget in minutes.
+  </Card>
+  <Card title="Manifest reference" icon="file-json" href="/widgets/manifest">
+    Complete reference for every manifest field and validation rule.
+  </Card>
+  <Card title="Dev workflow" icon="terminal" href="/widgets/dev-workflow">
+    `skylane dev`, hot-reload, build, and lint in detail.
+  </Card>
+  <Card title="Components" icon="layout-panel-left" href="/widgets/api/components">
+    Full reference for every component in `@skylane/api`.
+  </Card>
+  <Card title="Hooks" icon="cpu" href="/widgets/api/hooks">
+    `usePreference`, `useLocalStorage`, `useCameras`, `useMedia`, and more.
+  </Card>
+</CardGroup>

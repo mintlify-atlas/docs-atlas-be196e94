@@ -1,0 +1,116 @@
+---
+title: "Images in Widgets: Local Assets and Remote URLs"
+description: "Use the Image component with package-local assets or HTTPS remote URLs. Learn how the build copies assets and how to make image URLs user-configurable."
+---
+
+The `Image` component from `@skylane/api` handles both local files bundled with your widget and remote images fetched by the host. The two sources behave differently at build time and runtime, so it is worth understanding how each path works before reaching for one.
+
+## Local images
+
+Place image files under your package's `assets/` directory and reference them with the package-relative path:
+
+```tsx
+import { Image, RoundedRect } from "@skylane/api";
+
+export default function Widget() {
+  return (
+    <RoundedRect frame={{ width: 56, height: 56 }} clipShape={{ type: "roundedRect", cornerRadius: 14 }}>
+      <Image src="assets/cover.png" contentMode="fit" />
+    </RoundedRect>
+  );
+}
+```
+
+Both `skylane dev` and `skylane build` copy the `assets/` directory into `.skylane/build/assets`, so `src="assets/cover.png"` resolves correctly in local development and in packaged widget installs without any path adjustments.
+
+<Tip>
+  Keep asset filenames lowercase and hyphen-separated to avoid case-sensitivity issues across platforms (for example, `cover-art.png` rather than `CoverArt.PNG`).
+</Tip>
+
+## Remote images
+
+Remote image URLs are fetched by the Skylane host image pipeline — not by your widget code. Pass an `https://` URL directly to the `src` prop:
+
+```tsx
+import { Image, RoundedRect } from "@skylane/api";
+
+export default function Widget() {
+  return (
+    <RoundedRect frame={{ width: 72, height: 72 }} clipShape={{ type: "roundedRect", cornerRadius: 18 }}>
+      <Image src="https://example.com/photo.png" contentMode="fit" />
+    </RoundedRect>
+  );
+}
+```
+
+<Warning>
+  Remote image requests are anonymous. The host does not support custom request headers, cookies, or authentication yet. If your image origin requires auth, use a local asset or a publicly accessible URL instead.
+</Warning>
+
+Only `https://` URLs are supported. Plain `http://` URLs will not load.
+
+## The Image component
+
+`Image` accepts two props:
+
+| Prop          | Values                        | Default  | Description                                                       |
+| ------------- | ----------------------------- | -------- | ----------------------------------------------------------------- |
+| `src`         | Asset path or `https://` URL  | —        | Image source. Required.                                           |
+| `contentMode` | `"fill"` \| `"fit"`           | `"fill"` | `fill` scales to cover the frame; `fit` scales to show the whole image. |
+
+Use `contentMode="fit"` when the image has significant content near its edges that would be cropped by `fill`:
+
+```tsx
+<Image src="assets/logo.png" contentMode="fit" />
+```
+
+Use `contentMode="fill"` (or omit it) for background/cover images where edge cropping is acceptable:
+
+```tsx
+<Image src="assets/background.png" contentMode="fill" />
+```
+
+## User-configurable image URLs
+
+If the image URL should be set by the user rather than hard-coded, declare a required manifest preference and read it with `usePreference`:
+
+**`package.json` manifest entry:**
+
+```json
+{
+  "skylane": {
+    "preferences": [
+      {
+        "name": "imageUrl",
+        "title": "Image URL",
+        "description": "HTTPS image URL to display in the widget.",
+        "type": "textfield",
+        "placeholder": "https://example.com/image.png",
+        "required": true
+      }
+    ]
+  }
+}
+```
+
+**Widget code:**
+
+```tsx
+import { Image, RoundedRect, usePreference } from "@skylane/api";
+
+export default function Widget() {
+  const [imageUrl] = usePreference("imageUrl");
+
+  return (
+    <RoundedRect frame={{ width: 72, height: 72 }} clipShape={{ type: "roundedRect", cornerRadius: 18 }}>
+      <Image src={imageUrl} contentMode="fit" />
+    </RoundedRect>
+  );
+}
+```
+
+Because `imageUrl` is `required: true`, Skylane shows the **Configuration Required** state instead of rendering the widget until the user fills in the URL. Once the preference is set, `usePreference("imageUrl")` returns the saved value and the image loads normally.
+
+<Note>
+  See the [Preferences](/widgets/preferences) page for a full explanation of the `required` behavior and how to declare preferences in the manifest.
+</Note>
